@@ -150,8 +150,8 @@ export async function startEzraLiveVoiceSession(
 
         const outputText = transcriptionText(message?.outputTranscription ?? serverContent?.outputTranscription);
         if (outputText) {
-          if (responseTimeout) clearTimeout(responseTimeout);
-          responseTimeout = null;
+          // Transcript delivery is not proof that audio was generated. Keep the
+          // response watchdog alive until an actual PCM chunk arrives.
           callbacks.onOutputTranscript?.(outputText, false);
         }
 
