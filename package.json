@@ -29,5 +29,8 @@
   "devDependencies": {
     "typescript": "~5.9.2",
     "@types/react": "~19.1.10"
+  },
+  "resolutions": {
+    "@supabase/storage-js": "2.5.5"
   }
 }
