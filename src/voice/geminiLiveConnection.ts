@@ -17,7 +17,7 @@ export type GeminiLiveConnection = {
   close: () => void;
 };
 
-const LIVE_MODEL = 'models/gemini-3.8-live';
+const LIVE_MODEL = 'models/gemini-live-2.5-flash-native-audio';
 const LIVE_SOCKET_URL =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
 
