@@ -19,6 +19,8 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as Speech from 'expo-speech';
+import { createAudioPlayer } from 'expo-audio';
+import * as FileSystem from 'expo-file-system/legacy';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
@@ -126,6 +128,7 @@ export default function App() {
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const voicePlayer = useRef<any>(null);
   const [chatLoading, setChatLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [session, setSession] = useState<import('@supabase/supabase-js').Session | null>(null);
@@ -575,8 +578,10 @@ export default function App() {
   const startListening = async () => {
     try {
       Speech.stop();
+      try { voicePlayer.current?.pause(); voicePlayer.current?.remove(); } catch {}
+      voicePlayer.current = null;
       setSpeakingMessageId(null);
-      if (isListening) {
+      if (isListening {
         ExpoSpeechRecognitionModule.stop();
         return;
       }
@@ -636,23 +641,52 @@ export default function App() {
     ]);
   };
 
-  const speak = (text: string, messageId: string) => {
+  const speak = async (text: string, messageId: string) => {
     if (speakingMessageId === messageId) {
       Speech.stop();
+      try { voicePlayer.current?.pause(); voicePlayer.current?.remove(); } catch {}
+      voicePlayer.current = null;
       setSpeakingMessageId(null);
       return;
     }
     Speech.stop();
+    try { voicePlayer.current?.pause(); voicePlayer.current?.remove(); } catch {}
+    voicePlayer.current = null;
     setSpeakingMessageId(messageId);
-    const speechLanguage = /[\\u0600-\\u06FF]/.test(text) ? 'ar' : 'en';
-    Speech.speak(text, {
-      language: speechLanguage,
-      rate: speechRate,
-      pitch: 0.92,
-      onDone: () => setSpeakingMessageId(current => current === messageId ? null : current),
-      onStopped: () => setSpeakingMessageId(current => current === messageId ? null : current),
-      onError: () => setSpeakingMessageId(current => current === messageId ? null : current),
-    });
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error('Session expired');
+      const response = await fetch(`${supabase.supabaseUrl}/functions/v1/ezra-voice`, {
+        method: 'POST',
+        headers: { apikey: supabase.supabaseKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody?.error || 'ElevenLabs voice service failed');
+      }
+      const audioData = await response.json();
+      if (typeof audioData?.audioBase64 !== 'string') throw new Error('Invalid audio response');
+      const uri = `${FileSystem.cacheDirectory}ezra-voice-${Date.now()}.mp3`;
+      await FileSystem.writeAsStringAsync(uri, audioData.audioBase64, { encoding: FileSystem.EncodingType.Base64 });
+      const player = createAudioPlayer({ uri });
+      voicePlayer.current = player;
+      player.addListener('playbackStatusUpdate', status => {
+        if (status.didJustFinish) {
+          try { player.remove(); } catch {}
+          voicePlayer.current = null;
+          FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
+          setSpeakingMessageId(current => current === messageId ? null : current);
+        }
+      });
+      player.play();
+    } catch (error) {
+      console.warn('EZRA custom voice playback failed; using device speech fallback:', error);
+      setSpeakingMessageId(null);
+      const speechLanguage = /[\\u0600-\\u06FF]/.test(text) ? 'ar' : 'en';
+      Speech.speak(text, { language: speechLanguage, rate: speechRate, pitch: 0.92, onDone: () => setSpeakingMessageId(null), onStopped: () => setSpeakingMessageId(null), onError: () => setSpeakingMessageId(null) });
+    }
   };
 
   if (authLoading) {
