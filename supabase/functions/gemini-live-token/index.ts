@@ -74,20 +74,20 @@ Deno.serve(async (req: Request) => {
     const payload = {
       uses: 1,
       expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
-      newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
+      newSessionExpireTime: new Date(now + 5 * 60 * 1000).toISOString(),
       // Bind the one-use token to EZRA's native-audio Live model and modality.
       // This prevents a client from changing the model or switching the session
       // to an unintended response mode.
       liveConnectConstraints: {
         model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
         config: {
-          responseModalities: ["AUDIO"],
+          responseModalities: ["AUDIO"],\n          outputAudioTranscription: {},\n          inputAudioTranscription: {},\n          sessionResumption: {},
         },
       },
     };
 
     const tokenResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
+      "https://generativelanguage.googleapis.com/v1alpha/auth_tokens",
       {
         method: "POST",
         headers: {
