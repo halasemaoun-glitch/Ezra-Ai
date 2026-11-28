@@ -581,7 +581,7 @@ export default function App() {
       try { voicePlayer.current?.pause(); voicePlayer.current?.remove(); } catch {}
       voicePlayer.current = null;
       setSpeakingMessageId(null);
-      if (isListening {
+      if (isListening) {
         ExpoSpeechRecognitionModule.stop();
         return;
       }
