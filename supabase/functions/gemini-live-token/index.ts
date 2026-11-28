@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
       // This prevents a client from changing the model or switching the session
       // to an unintended response mode.
       liveConnectConstraints: {
-        model: "models/gemini-3.8-live",
+        model: "models/gemini-live-2.5-flash-native-audio",
         config: {
           responseModalities: ["AUDIO"],
         },
@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
     // The long-lived Google API key never leaves this server function.
     return new Response(JSON.stringify({
       token: tokenData.name,
-      model: "models/gemini-3.8-live",
+      model: "models/gemini-live-2.5-flash-native-audio",
       systemInstruction,
       expiresAt: payload.expireTime,
     }), { status: 200, headers: jsonHeaders });
