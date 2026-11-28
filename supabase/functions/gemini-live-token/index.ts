@@ -81,7 +81,10 @@ Deno.serve(async (req: Request) => {
       liveConnectConstraints: {
         model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
         config: {
-          responseModalities: ["AUDIO"],\n          outputAudioTranscription: {},\n          inputAudioTranscription: {},\n          sessionResumption: {},
+          responseModalities: ["AUDIO"],
+          outputAudioTranscription: {},
+          inputAudioTranscription: {},
+          sessionResumption: {},
         },
       },
     };
