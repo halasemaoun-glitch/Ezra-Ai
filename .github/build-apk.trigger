@@ -1,1 +1,1 @@
-Build EZRA Android preview APK after fixing SDK 54 expo-asset dependency mismatch.
+Build APK with EZRA voice fallback alert and version 1.0.1 / Android versionCode 2.
