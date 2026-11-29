@@ -682,10 +682,12 @@ export default function App() {
       });
       player.play();
     } catch (error) {
-      console.warn('EZRA custom voice playback failed; using device speech fallback:', error);
+      console.warn('EZRA voice providers failed (ElevenLabs and Fish Audio):', error);
       setSpeakingMessageId(null);
-      const speechLanguage = /[\\u0600-\\u06FF]/.test(text) ? 'ar' : 'en';
-      Speech.speak(text, { language: speechLanguage, rate: speechRate, pitch: 0.92, onDone: () => setSpeakingMessageId(null), onStopped: () => setSpeakingMessageId(null), onError: () => setSpeakingMessageId(null) });
+      Alert.alert(
+        'الصوت غير متاح حاليًا',
+        'تعذّر تشغيل صوت إزرا من خدمتي الصوت. جرّبي مرة أخرى بعد قليل. لم نستخدم صوت الجهاز الآلي.'
+      );
     }
   };
 
