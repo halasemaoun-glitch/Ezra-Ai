@@ -2467,21 +2467,9 @@ export default function App() {
   };
 
   const revealEzraReply = async (id: string, fullText: string) => {
-    const characters = Array.from(fullText);
-    setIsRevealingReply(true);
-    setMessages(previous => [...previous, { id, sender: 'ezra', text: '' }]);
-    try {
-      const chunkSize = 10;
-      for (let index = 0; index < characters.length; index += chunkSize) {
-        const visibleText = characters.slice(0, index + chunkSize).join('');
-        setMessages(previous => previous.map(item =>
-          item.id === id ? { ...item, text: visibleText } : item
-        ));
-        await new Promise<void>(resolve => setTimeout(resolve, 22));
-      }
-    } finally {
-      setIsRevealingReply(false);
-    }
+    // Avoid the slow character-by-character reveal; render the completed reply at once.
+    setIsRevealingReply(false);
+    setMessages(previous => [...previous, { id, sender: 'ezra', text: fullText }]);
   };
 
   const sendMessage = async (voiceReply = false, voiceText?: string, forceGroqFallback = false) => {
