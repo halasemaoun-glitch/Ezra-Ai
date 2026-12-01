@@ -95,12 +95,14 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const input = typeof body?.input === "string" ? body.input.trim() : "";
     const imageDataUrl = typeof body?.imageDataUrl === "string" ? body.imageDataUrl : "";
+    const imageDataUrls = Array.isArray(body?.imageDataUrls) ? body.imageDataUrls.filter((v: unknown): v is string => typeof v === "string").slice(0, 5) : [];
+    const imageInputs = imageDataUrl ? [imageDataUrl] : imageDataUrls;
     const voiceMode = body?.voiceMode === true;
     const responseLanguage = body?.responseLanguage === "en" ? "en" : "ar";
     const provider = normalizeAiProvider(body?.provider);
     const model = normalizeAiModel(provider, body?.model);
 
-    if (imageDataUrl && (!/^data:image\/(jpeg|png|webp);base64,/i.test(imageDataUrl) || imageDataUrl.length > 4 * 1024 * 1024)) {
+    if (imageInputs.some((image: string) => !/^data:image\/(jpeg|png|webp);base64,/i.test(image) || image.length > 1.5 * 1024 * 1024) || imageInputs.reduce((sum: number, image: string) => sum + image.length, 0) > 6 * 1024 * 1024) {
       return new Response(JSON.stringify({ error: "The image format is unsupported or the image is too large." }), {
         status: 400, headers: jsonHeaders,
       });
@@ -159,7 +161,7 @@ Deno.serve(async (req: Request) => {
           { status: 503, headers: jsonHeaders },
         );
       }
-      const geminiPayload = buildGeminiPayload({ input, imageDataUrl, voiceMode, responseLanguage, approvedMemories });
+      const geminiPayload = buildGeminiPayload({ input, imageDataUrl, imageDataUrls, voiceMode, responseLanguage, approvedMemories });
       response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
@@ -177,7 +179,7 @@ Deno.serve(async (req: Request) => {
           { status: 503, headers: jsonHeaders },
         );
       }
-      const groqPayload = buildGroqChatPayload({ input, imageDataUrl, voiceMode, responseLanguage, approvedMemories, model });
+      const groqPayload = buildGroqChatPayload({ input, imageDataUrl, imageDataUrls, voiceMode, responseLanguage, approvedMemories, model });
       response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -207,8 +209,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const memoryCandidate = imageDataUrl ? null : await extractAutomaticMemory(input);
-    const servedModel = provider === "groq" && imageDataUrl ? GROQ_VISION_MODEL : model;
+    const memoryCandidate = imageInputs.length ? null : await extractAutomaticMemory(input);
+    const servedModel = provider === "groq" && imageInputs.length ? GROQ_VISION_MODEL : model;
     return new Response(JSON.stringify({ reply, provider, model: servedModel, memoryCandidate }), { status: 200, headers: jsonHeaders });
   } catch (error) {
     console.error("EZRA smart-service error:", error);
