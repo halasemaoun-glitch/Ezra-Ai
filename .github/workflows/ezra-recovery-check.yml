@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ezra/recovery-full-app-custom-voice-v2
+      - ezra/memory-fix-v1
   pull_request:
     branches:
       - main
