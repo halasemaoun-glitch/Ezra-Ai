@@ -156,7 +156,8 @@ void main() {
   float surfaceRate = uMode > 2.5 ? 0.58 : uMode > 1.5 ? 0.105 : uMode > 0.5 ? 0.28 + uEnergy * 0.42 : 0.19;
   float surfaceTime = uTime * surfaceRate;
   float surfaceWarp = uMode > 2.5 ? 1.22 : uMode > 1.5 ? 0.72 : uMode > 0.5 ? 0.92 + uEnergy * 0.34 : 0.78;
-  float warp = sin(surface.x * 3.2 + surface.z * 2.7 + surfaceTime * 0.12) * 0.11 * surfaceWarp;
+  float microphoneWarp = uMode > 0.5 && uMode < 1.5 ? uEnergy * 0.34 : 0.0;
+  float warp = sin(surface.x * 3.2 + surface.z * 2.7 + surfaceTime * 0.12) * 0.11 * (surfaceWarp + microphoneWarp);
   vec3 fluid = surface + vec3(warp, warp * 0.7, -warp);
   float flowA = sin(fluid.x * 8.0 + fluid.y * 5.5 - fluid.z * 7.0 + surfaceTime * 0.34);
   float flowB = sin(fluid.z * 12.0 - fluid.x * 5.0 + fluid.y * 3.0 + surfaceTime * 0.23);
@@ -360,7 +361,7 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
         const targetEnergy = state === 'listening' ? Math.max(0, Math.min(1, levelRef.current)) : 0;
         const energyBlend = 1 - Math.exp(-deltaSeconds * (targetEnergy > smoothedEnergy ? 12 : 5));
         smoothedEnergy += (targetEnergy - smoothedEnergy) * energyBlend;
-        const targetPulse = Math.min(1, statePulse + smoothedEnergy * (state === 'listening' ? 0.48 : 0.10));
+        const targetPulse = Math.min(1, statePulse + smoothedEnergy * (state === 'listening' ? 0.62 : 0.10));
         const pulseBlend = 1 - Math.exp(-deltaSeconds * 4.2);
         smoothedPulse += (targetPulse - smoothedPulse) * pulseBlend;
         const energy = smoothedEnergy;
