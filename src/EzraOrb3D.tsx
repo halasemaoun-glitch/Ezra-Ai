@@ -261,7 +261,10 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
   const levelRef = useRef(level);
   const reducedMotionRef = useRef(false);
   const disposeRef = useRef<(() => void) | null>(null);
-  const [rendererFailed, setRendererFailed] = useState(false);\n  const fallbackPulse = useRef(new Animated.Value(0)).current;\n  const fallbackRotation = useRef(new Animated.Value(0)).current;\n  const fallbackFlow = useRef(new Animated.Value(0)).current;
+  const [rendererFailed, setRendererFailed] = useState(false);
+  const fallbackPulse = useRef(new Animated.Value(0)).current;
+  const fallbackRotation = useRef(new Animated.Value(0)).current;
+  const fallbackFlow = useRef(new Animated.Value(0)).current;
 
   statusRef.current = status;
   levelRef.current = level;
