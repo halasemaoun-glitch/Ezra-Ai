@@ -18,7 +18,6 @@ on:
       - 'app/**'
       - 'assets/**'
       - 'modules/**'
-      - 'scripts/**'
       - 'index.ts'
   workflow_dispatch:
 
@@ -27,7 +26,7 @@ permissions:
 
 jobs:
   android-apk:
-    name: Generate OPPO-compatible Android APK with Audar assets
+    name: Generate OPPO-compatible Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -41,19 +40,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Set up Python for Audar reference preparation
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      # Audar demo reference generation depends on gated NeuCodec base model access.
-      # APK packaging intentionally skips it; EZRA uses cloud custom voice and local TTS fallbacks.
 
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
@@ -82,7 +73,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: EZRA-OPPO-A76-AUDAR-Android-APK
+          name: EZRA-OPPO-A76-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
