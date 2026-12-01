@@ -145,6 +145,7 @@ type Attachment = {
   name: string;
   kind: 'image' | 'file' | 'video';
   framesDataUrls?: string[];
+  previewUri?: string;
   mimeType?: string;
   base64?: string;
   textContent?: string;
@@ -3448,9 +3449,11 @@ export default function App() {
         ? Array.from(new Set([0, Math.floor(duration * 0.25), Math.floor(duration * 0.5), Math.floor(duration * 0.75), Math.max(0, duration - 250)]))
         : [0, 1000, 2000];
       const framesDataUrls: string[] = [];
+      let previewUri: string | undefined;
       for (const time of times.slice(0, 5)) {
         try {
           const frame = await VideoThumbnails.getThumbnailAsync(asset.uri, { time, quality: 0.4 });
+          if (!previewUri) previewUri = frame.uri;
           const base64 = await FileSystem.readAsStringAsync(frame.uri, { encoding: FileSystem.EncodingType.Base64 });
           if (base64 && base64.length < 1.05 * 1024 * 1024) framesDataUrls.push(`data:${'image/jpeg'};base64,${base64}`);
         } catch (frameError) {
@@ -3461,7 +3464,7 @@ export default function App() {
         Alert.alert('تعذّر تحليل الفيديو', 'لم نستطع استخراج لقطات منه. جربي فيديو آخر.');
         return;
       }
-      setAttachment({ uri: asset.uri, name: asset.fileName || 'فيديو مرفق', kind: 'video', mimeType: asset.mimeType || 'video/mp4', framesDataUrls, sizeBytes: asset.fileSize });
+      setAttachment({ uri: asset.uri, name: asset.fileName || 'فيديو مرفق', kind: 'video', mimeType: asset.mimeType || 'video/mp4', framesDataUrls, previewUri, sizeBytes: asset.fileSize });
     } catch {
       Alert.alert('الفيديو غير متاح', 'تعذّر فتح الفيديو أو استخراج لقطاته.');
     } finally {
@@ -5077,9 +5080,9 @@ export default function App() {
                   {!!item.text && <Text selectable style={[styles.messageText, /[\u0590-\u08FF]/.test(item.text) ? styles.rtlMessageText : styles.ltrMessageText]}>{item.text}</Text>}
                   {item.attachment && (
                     <View style={styles.messageAttachment}>
-                      {item.attachment.kind === 'image' && !!item.attachment.uri && (
+                      {(item.attachment.kind === 'image' || item.attachment.kind === 'video') && !!(item.attachment.kind === 'image' ? item.attachment.uri : item.attachment.previewUri) && (
                         <Image
-                          source={{ uri: item.attachment.uri }}
+                          source={{ uri: item.attachment.kind === 'video' ? item.attachment.previewUri : item.attachment.uri }}
                           style={styles.messageImagePreview}
                           resizeMode="cover"
                           accessibilityLabel="الصورة المرفقة"
@@ -5147,9 +5150,9 @@ export default function App() {
         )}
         {attachment && (
           <View style={styles.pendingAttachment}>
-            {attachment.kind === 'image' && (
+            {(attachment.kind === 'image' || attachment.kind === 'video') && (
               <Image
-                source={{ uri: attachment.uri }}
+                source={{ uri: attachment.kind === 'video' ? attachment.previewUri : attachment.uri }}
                 style={styles.pendingImagePreview}
                 resizeMode="cover"
                 accessibilityLabel="معاينة الصورة قبل الإرسال"
