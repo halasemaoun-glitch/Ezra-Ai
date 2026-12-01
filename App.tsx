@@ -4061,6 +4061,8 @@ export default function App() {
               <Text style={[styles.mainTabLabel, !settingsVisible && styles.mainTabLabelActive]}>الرئيسية</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              activeOpacity={0.72}
+              hitSlop={6}
               style={styles.mainTab}
               accessibilityRole="tab"
               accessibilityState={{ selected: false }}
