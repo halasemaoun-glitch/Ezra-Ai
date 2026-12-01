@@ -2789,6 +2789,31 @@ export default function App() {
 
         setAssistantConnection('online');
         const reply = aiData.reply.trim();
+        // Save a conservative auto-memory in the background. It never delays the reply or voice.
+        const memoryCandidate = aiData?.memoryCandidate;
+        if (memoryCandidate && typeof memoryCandidate.content === 'string' && memoryCandidate.content.trim()) {
+          const candidateText = memoryCandidate.content.trim().slice(0, 300);
+          const duplicate = memories.some(item =>
+            item.approval_status === 'approved' &&
+            item.content.trim().toLocaleLowerCase() === candidateText.toLocaleLowerCase()
+          );
+          if (!duplicate) {
+            void supabase.from('memories').insert({
+              owner_id: session.user.id,
+              content: candidateText,
+              category: typeof memoryCandidate.category === 'string' ? memoryCandidate.category : 'personal',
+              approval_status: 'approved',
+            }).select('id, content, category, approval_status, created_at').single()
+              .then(({ data, error }) => {
+                if (error) console.warn('Automatic EZRA memory save failed:', error);
+                else if (data) setMemories(previous => {
+                  if (previous.some(item => item.content.trim().toLocaleLowerCase() === candidateText.toLocaleLowerCase())) return previous;
+                  return [data as MemoryItem, ...previous];
+                });
+              })
+              .catch(error => console.warn('Automatic EZRA memory save error:', error));
+          }
+        }
         // Start spoken playback as soon as the model reply arrives; saving history must not delay EZRA's voice.
         const playbackMessageId = `reply-${Date.now()}`;
         if (voiceReply || autoSpeak) speak(reply, playbackMessageId);
