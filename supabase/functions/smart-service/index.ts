@@ -165,6 +165,8 @@ Deno.serve(async (req: Request) => {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify(geminiPayload),
+          // A provider stall must not leave the chat request hanging indefinitely.
+          signal: AbortSignal.timeout(30000),
         },
       );
       result = await response.json();
@@ -184,6 +186,8 @@ Deno.serve(async (req: Request) => {
           "Authorization": `Bearer ${apiKey}`,
         },
         body: JSON.stringify(groqPayload),
+        // Keep the mobile request bounded if the provider is slow or unavailable.
+        signal: AbortSignal.timeout(30000),
       });
       result = await response.json();
     }
@@ -211,8 +215,9 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ reply, provider, model: servedModel, memoryCandidate }), { status: 200, headers: jsonHeaders });
   } catch (error) {
     console.error("EZRA smart-service error:", error);
-    return new Response(JSON.stringify({ error: "Something went wrong. Please try again." }), {
-      status: 500, headers: jsonHeaders,
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return new Response(JSON.stringify({ error: timedOut ? "EZRA took too long to respond. Please try again." : "Something went wrong. Please try again." }), {
+      status: timedOut ? 504 : 500, headers: jsonHeaders,
     });
   }
 });
