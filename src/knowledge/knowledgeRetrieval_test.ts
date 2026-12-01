@@ -68,3 +68,14 @@ Deno.test('fallback samples long documents beyond the opening page when wording 
     throw new Error('Fallback context did not sample later sections of the document');
   }
 });
+
+Deno.test('retrieval rewards chunks that cover more of the query', () => {
+  const docs = [
+    document('single', 'معلومة.pdf', 'الجيميل تطبيق بريد إلكتروني.'),
+    document('multi', 'دليل تسجيل الدخول إلى Gmail.pdf', 'افتح تطبيق Gmail ثم ادخل إلى حسابك بالبريد وكلمة المرور.'),
+  ];
+  const result = retrieveKnowledgeChunks(docs, 'كيف ادخل الى جيميل حسابي بالبريد');
+  if (!result.length || result[0].document.id !== 'multi') {
+    throw new Error('Knowledge ranking did not prioritize a source covering more query terms');
+  }
+});
