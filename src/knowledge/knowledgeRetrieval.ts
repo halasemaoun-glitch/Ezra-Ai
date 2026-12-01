@@ -15,7 +15,7 @@ export type KnowledgeRetrievalChunk = {
 
 const STOP_WORDS = new Set([
   'the','and','for','with','this','that','from','what','when','where','which','how','are','was','were','have','has',
-  'كيف','ماذا','هذا','هذه','على','الى','إلى','من','عن','هل','ما','لماذا','متى','اين','أين','انا','أنا','انت','أنت','لو','بس','فقط','مثلا','مثال','بدي','اريد','عايز','عندي','عند','لي','لك','كم','اي','أي','الذي','التي','الذين','هناك','هنا','كلما','شرح','اشرح','معنى',
+  'كيف','ماذا','هذا','هذه','على','الى','إلى','من','عن','هل','ما','لماذا','متى','اين','أين','انا','أنا','انت','أنت','لو','بس','فقط','مثلا','مثال','بدي','اريد','عايز','عندي','عند','لي','لك','كم','اي','أي','الذي','التي','الذين','هناك','هنا','شرح','اشرح','معنى','لو','بس','فقط','مثلا','مثال','بدي','اريد','عايز','عندي','عند','لي','لك','كم','اي','أي','الذي','التي','الذين','هناك','هنا','كلما','شرح','اشرح','معنى',
   'هو','هي','في','ثم','او','أو','مع','قد','كل','كان','كانت','يكون','تكون','بين','بعد','قبل','ضمن',
 ]);
 
@@ -64,10 +64,12 @@ function scoreChunk(chunk: string, title: string, queryTerms: string[], phrase: 
   for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
   const titleTerms = new Set(tokenizeKnowledgeText(title));
   let score = 0;
+  let matchedTerms = 0;
   for (const term of queryTerms) {
     const count = counts.get(term) ?? 0;
     if (count) {
-      score += (1 + Math.log(count)) * (titleTerms.has(term) ? 2.5 : 1);
+      matchedTerms += 1;
+      score += (1 + Math.log(count)) * (titleTerms.has(term) ? 3 : 1);
       continue;
     }
     // Arabic and English words often appear in documents with inflectional suffixes
@@ -77,8 +79,14 @@ function scoreChunk(chunk: string, title: string, queryTerms: string[], phrase: 
       Math.min(token.length, term.length) >= 3 &&
       (token.startsWith(term) || term.startsWith(token))
     ).length;
-    if (nearMatches) score += Math.min(nearMatches, 2) * 0.45;
+    if (nearMatches) {
+      matchedTerms += 1;
+      score += Math.min(nearMatches, 2) * 0.55;
+    }
   }
+  score += (matchedTerms / queryTerms.length) * 1.6;
+  const normalizedTitle = normalizeKnowledgeText(title);
+  if (phrase.length > 3 && normalizedTitle.includes(phrase)) score += 3;
   const normalizedChunk = normalizeKnowledgeText(chunk);
   if (phrase.length > 3 && normalizedChunk.includes(phrase)) score += 2;
   return score / Math.sqrt(Math.max(tokens.length, 1));
