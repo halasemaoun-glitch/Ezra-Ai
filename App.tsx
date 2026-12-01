@@ -2513,7 +2513,7 @@ export default function App() {
           pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         };
-        const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'text/plain', 'text/markdown', 'text/csv', 'application/json', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+        const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm', 'text/plain', 'text/markdown', 'text/csv', 'application/json', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
         const contentType = allowedMimeTypes.includes(attachment.mimeType ?? '')
           ? attachment.mimeType!
           : (mimeByExtension[extension] ?? (attachment.kind === 'image' ? 'image/jpeg' : 'text/plain'));
@@ -3452,7 +3452,7 @@ export default function App() {
         try {
           const frame = await VideoThumbnails.getThumbnailAsync(asset.uri, { time, quality: 0.4 });
           const base64 = await FileSystem.readAsStringAsync(frame.uri, { encoding: FileSystem.EncodingType.Base64 });
-          if (base64 && base64.length < 1.4 * 1024 * 1024) framesDataUrls.push(`data:${frame.mimeType || 'image/jpeg'};base64,${base64}`);
+          if (base64 && base64.length < 1.05 * 1024 * 1024) framesDataUrls.push(`data:${frame.mimeType || 'image/jpeg'};base64,${base64}`);
         } catch (frameError) {
           console.warn('Video frame extraction failed:', frameError);
         }
