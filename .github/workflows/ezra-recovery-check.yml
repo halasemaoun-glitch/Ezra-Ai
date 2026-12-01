@@ -37,5 +37,9 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check EZRA chat and memory Edge Function
+        run: deno check supabase/functions/smart-service/index.ts
+      - name: Test EZRA memory prompt and provider contracts
+        run: deno test supabase/functions/smart-service/persona_test.ts supabase/functions/smart-service/groq_test.ts supabase/functions/smart-service/gemini_test.ts
       - name: Type-check custom voice Edge Function
         run: deno check supabase/functions/ezra-voice/index.ts
