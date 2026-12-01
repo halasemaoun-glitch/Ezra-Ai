@@ -9,6 +9,7 @@ on:
       - ezra/android-audio-output-repair
       - ezra/recovery-full-app-custom-voice-v2
       - ezra/memory-fix-v1
+      - ezra/ux-speed-command-knowledge
     paths:
       - '.github/workflows/build-apk.yml'
       - 'App.tsx'
