@@ -133,20 +133,6 @@ type EzraHabibiTtsModule = {
 // Android's installed TTS voices are the free fallback for ordinary messages.
 const EzraHabibiTts: EzraHabibiTtsModule | null = null;
 
-type EzraAudarTtsModule = {
-  getDeviceCapacity: () => Promise<{ availableRamBytes: number; totalRamBytes: number; lowMemory: boolean; availableStorageBytes: number }>;
-  initialize: (modelPath: string) => Promise<{ ready: true; voice: 'demo_male_3'; decoder: string }>;
-  synthesize: (text: string, outputPath: string) => Promise<{ path: string; bytes: number; sampleRate: number }>;
-  playAudio: (path: string) => Promise<{ playing: true }>;
-  stopAudio: () => Promise<{ stopped: true }>;
-  shutdown: () => Promise<{ ready: false }>;
-  addListener: (eventName: 'onPlaybackFinished' | 'onPlaybackError', listener: (event: { path?: string; what?: number; extra?: number }) => void) => { remove: () => void };
-};
-
-const EzraAudarTts: EzraAudarTtsModule | null = Platform.OS === 'android'
-  ? requireNativeModule<EzraAudarTtsModule>('EzraAudarTts')
-  : null;
-
 const formatBytes = (bytes: number) => {
   if (!Number.isFinite(bytes) || bytes < 0) return 'غير متاح';
   const gb = bytes / (1024 ** 3);
@@ -443,9 +429,6 @@ export default function App() {
   const supertonicReadyRef = useRef(false);
   const activeSupertonicSpeechRef = useRef<{ text: string; messageId: string; chunks?: string[]; index?: number; language?: 'ar' | 'en' } | null>(null);
   const activeHabibiSpeechRef = useRef<{ text: string; messageId: string } | null>(null);
-  const activeAudarSpeechRef = useRef<{ text: string; messageId: string } | null>(null);
-  const audarReadyRef = useRef(false);
-  const audarInitPromiseRef = useRef<Promise<boolean> | null>(null);
   const activeSpokenTextRef = useRef('');
   const customVoicePlayerRef = useRef<any>(null);
   const customVoiceFileRef = useRef<string | null>(null);
@@ -575,7 +558,7 @@ export default function App() {
         ExpoSpeechRecognitionModule.stop();
         Speech.stop();
         EzraHabibiTts?.stopAudio().catch(() => {});
-        EzraAudarTts?.stopAudio().catch(() => {});
+        
         setIsListening(false);
         setSpeakingMessageId(null);
         setVoiceLevel(0);
@@ -1671,7 +1654,7 @@ export default function App() {
     if (isListening) ExpoSpeechRecognitionModule.stop();
     Speech.stop();
     activeSpokenTextRef.current = '';
-    activeAudarSpeechRef.current = null;
+    
     activeHabibiSpeechRef.current = null;
     void Promise.all([
       EzraAudarTts?.stopAudio().catch(() => {}),
@@ -3337,7 +3320,7 @@ export default function App() {
       wakeServiceStartedRef.current = false;
     }
     if (speakingMessageId) {
-      // Cancel every possible speech engine, including Audar, before reopening the mic.
+      // Cancel active speech engines before reopening the mic.
       activeSpokenTextRef.current = '';
       activeAudarSpeechRef.current = null;
       activeHabibiSpeechRef.current = null;
@@ -3482,66 +3465,6 @@ export default function App() {
       voiceRecognitionActiveRef.current = false;
       setIsListening(false);
     }
-  };
-
-  const ensureAudarReady = async (): Promise<boolean> => {
-    if (!EzraAudarTts || Platform.OS !== 'android' || !FileSystem.documentDirectory) return false;
-    if (audarReadyRef.current) return true;
-    if (audarInitPromiseRef.current) return audarInitPromiseRef.current;
-
-    const initialization = (async () => {
-      const capacity = await EzraAudarTts.getDeviceCapacity();
-      if (capacity.lowMemory || capacity.availableRamBytes < 1_800 * 1024 * 1024) {
-        throw new Error('Audar يحتاج إلى 1.8 GB من الذاكرة الحرة على الأقل قبل التحميل.');
-      }
-      if (capacity.availableStorageBytes < 1_000_000_000) {
-        throw new Error('المساحة الحرة غير كافية لملفات Audar وNeuCodec؛ يلزم نحو 1 GB إضافي.');
-      }
-
-      const directory = `${FileSystem.documentDirectory}audar/`;
-      await FileSystem.makeDirectoryAsync(directory, { intermediates: true }).catch(() => {});
-      const modelPath = `${directory}Audar-TTS-V1-Flash-Q4_K_M.gguf`;
-      let modelInfo = await FileSystem.getInfoAsync(modelPath);
-      if (modelInfo.exists && (!modelInfo.size || modelInfo.size < 400_000_000)) {
-        await FileSystem.deleteAsync(modelPath, { idempotent: true });
-        modelInfo = await FileSystem.getInfoAsync(modelPath);
-      }
-      if (!modelInfo.exists) {
-        const task = FileSystem.createDownloadResumable(
-          'https://huggingface.co/audarai/Audar-TTS-V1-Flash/resolve/main/Audar-TTS-V1-Flash-Q4_K_M.gguf',
-          modelPath
-        );
-        const downloaded = await task.downloadAsync();
-        if (!downloaded || downloaded.status < 200 || downloaded.status >= 300) {
-          throw new Error('تعذّر تنزيل نموذج Audar Flash من Hugging Face.');
-        }
-      }
-      const verifiedModel = await FileSystem.getInfoAsync(modelPath);
-      if (!verifiedModel.exists || !verifiedModel.size || verifiedModel.size < 400_000_000) {
-        throw new Error('ملف نموذج Audar غير مكتمل؛ أعد المحاولة مع اتصال إنترنت مستقر.');
-      }
-      const result = await EzraAudarTts.initialize(modelPath);
-      audarReadyRef.current = result.ready;
-      return result.ready;
-    })();
-
-    audarInitPromiseRef.current = initialization;
-    try {
-      return await initialization;
-    } finally {
-      audarInitPromiseRef.current = null;
-    }
-  };
-
-  const playAudarMessage = async (text: string, messageId: string) => {
-    if (!EzraAudarTts) throw new Error('Audar Android runtime is unavailable.');
-    const active = { text, messageId };
-    activeAudarSpeechRef.current = active;
-    const outputDirectory = FileSystem.cacheDirectory || FileSystem.documentDirectory || '';
-    const outputPath = `${outputDirectory}ezra-audar-${Date.now()}.wav`;
-    const generated = await EzraAudarTts.synthesize(text, outputPath);
-    if (activeAudarSpeechRef.current !== active) return;
-    await EzraAudarTts.playAudio(generated.path);
   };
 
   const playHabibiMessage = async (text: string, messageId: string) => {
@@ -3761,7 +3684,7 @@ export default function App() {
     if (customVoiceFileRef.current) FileSystem.deleteAsync(customVoiceFileRef.current, { idempotent: true }).catch(() => {});
     customVoiceFileRef.current = null;
     await EzraHabibiTts?.stopAudio().catch(() => {});
-    await EzraAudarTts?.stopAudio().catch(() => {});
+    
     await EzraSupertonic3?.stopAudio().catch(() => {});
     activeAudarSpeechRef.current = null;
     activeHabibiSpeechRef.current = null;
@@ -3809,7 +3732,7 @@ export default function App() {
     } catch (error) {
       if (activeSpokenTextRef.current !== text) return;
       console.warn('EZRA custom voice unavailable; using built-in neural voice engines:', error);
-      // Continue to Supertonic / Audar / Habibi instead of robotic device TTS.
+      // Continue to optional local Supertonic speech when cloud custom voice is unavailable.
     }
     const speechLanguage = DEFAULT_EZRA_VOICE.automaticOutputLanguage
       ? detectEzraSpeechLanguage(text, responseLanguage)
@@ -3855,22 +3778,6 @@ export default function App() {
       if (activeSpokenTextRef.current !== text) return;
     }
 
-    if (speechLanguage === 'ar' && EzraAudarTts && Platform.OS === 'android') {
-      try {
-        const ready = await ensureAudarReady();
-        if (activeSpokenTextRef.current !== text) return;
-        if (ready) {
-          await playAudarMessage(speechText, messageId);
-          return;
-        }
-      } catch (error) {
-        activeAudarSpeechRef.current = null;
-        audarReadyRef.current = false;
-        await EzraAudarTts.shutdown().catch(() => {});
-        console.warn('Audar unavailable; using the existing Android speech fallback:', error);
-      }
-    }
-
     if (speechLanguage === 'ar' && habibiEngineReady && EzraHabibiTts && Platform.OS === 'android') {
       await playHabibiMessage(speechText, messageId);
       return;
@@ -3883,28 +3790,6 @@ export default function App() {
     const preferredVoice = ttsVoices.find(voice => voice.identifier === selectedVoiceForLanguage && voice.language.toLowerCase().startsWith(speechLanguage)) || matchingVoice;
     reportVoiceUnavailable(messageId);;
   };
-
-  useEffect(() => {
-    if (!EzraAudarTts) return;
-    const finished = EzraAudarTts.addListener('onPlaybackFinished', () => {
-      const completed = activeAudarSpeechRef.current;
-      activeAudarSpeechRef.current = null;
-      finishVoiceCaptureAfterPlayback();
-      if (completed) setSpeakingMessageId(current => current === completed.messageId ? null : current);
-      resumeBackgroundWake();
-    });
-    const failed = EzraAudarTts.addListener('onPlaybackError', () => {
-      const pending = activeAudarSpeechRef.current;
-      activeAudarSpeechRef.current = null;
-      audarReadyRef.current = false;
-      EzraAudarTts.shutdown().catch(() => {});
-      if (pending) {
-        const fallbackArabicVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
-        reportVoiceUnavailable(pending.messageId);;
-      }
-    });
-    return () => { finished.remove(); failed.remove(); };
-  }, [selectedTtsVoice, speechRate, speechPitch, ttsVoices]);
 
   useEffect(() => {
     if (!EzraHabibiTts) return;
@@ -4663,7 +4548,7 @@ export default function App() {
                 </View>
                 <View style={{ padding: 15, borderRadius: 15, backgroundColor: '#241625', borderWidth: 1, borderColor: '#80516F', gap: 8 }}>
                   <Text style={{ color: '#F5DDED', fontSize: 14, fontWeight: '800', textAlign: 'right' }}>Gemini Live — الصوت المباشر الأساسي</Text>
-                  <Text style={{ color: '#D8C2D2', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>هذا المحرك مسؤول عن المحادثة الصوتية المباشرة ويولّد الصوت من Gemini نفسه. إذا تعذّر الاتصال، يعود EZRA إلى الاستماع المحلي والرد النصي عبر نموذج المحادثة الاحتياطي، ثم ينطق الرد بمحرك Audar للعربية أو بمحركات النطق الاحتياطية. Audar لا يستبدل Gemini Live.</Text>
+                  <Text style={{ color: '#D8C2D2', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>هذا المحرك مسؤول عن المحادثة الصوتية المباشرة ويولّد الصوت من Gemini نفسه. إذا تعذّر الاتصال، يعود EZRA إلى الاستماع المحلي والرد النصي عبر نموذج المحادثة الاحتياطي، ثم يحاول الصوت المخصص أو Supertonic المحلي عند تفعيله. الصوت المخصص لا يستبدل Gemini Live.</Text>
                   <Text style={{ color: '#A9D7B9', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>حالة Gemini Live: {geminiLiveStatus}</Text>
                 </View>
                 <View style={[styles.settingRow, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
@@ -4732,7 +4617,7 @@ export default function App() {
                 <View style={styles.settingRow}>
                   <View style={styles.settingCopy}>
                     <Text style={styles.settingTitle}>محركات النطق للردود العادية</Text>
-                    <Text style={styles.settingHint}>للنصوص والردود العادية: العربية تمر أولاً عبر Ichkil لضبط التشكيل ثم تُنطق تلقائياً بصوت Audar Flash — demo_male_3. إذا تعذّر Audar، ينتقل EZRA إلى Habibi ثم إلى صوت Android المثبّت. في المحادثة المباشرة يبقى صوت Gemini Live مستقلاً.</Text>
+                    <Text style={styles.settingHint}>الردود العادية تستخدم صوت EZRA المخصص (ElevenLabs، مع Fish Audio كبديل). عند تعذّر الخدمة يمكن استخدام Supertonic المحلي إذا تم تفعيله. Gemini Live مستقل للمحادثة الصوتية المباشرة.</Text>
                   </View>
                 </View>
                 <TouchableOpacity
@@ -4743,7 +4628,7 @@ export default function App() {
                 >
                   <Text style={{ color: '#E9B8D8', fontSize: 12, fontWeight: '800' }}>إعادة ضبط اللغة والصوت</Text>
                 </TouchableOpacity>
-                <Text style={styles.settingsFootnote}>Gemini Live هو محرك المحادثة الصوتية المباشرة. أما الردود العادية فتستخدم Audar Flash بصوت demo_male_3 بعد تشكيل العربية عبر Ichkil، ثم Supertonic 3 عند تفعيله، ثم Audar وHabibi وAndroid كبدائل تلقائية عند التعذّر. زر المقاطعة يوقف محركات الصوت الثلاثة ويوقف الكلام الجاري قبل استئناف الاستماع. عند تفعيل «يا EZRA» تعمل خدمة استماع أمامية بإشعار دائم وقد يقيّدها نظام توفير البطارية.</Text>
+                <Text style={styles.settingsFootnote}>Gemini Live هو محرك المحادثة الصوتية المباشرة. الردود العادية تستخدم صوت EZRA المخصص عبر ElevenLabs وFish Audio. عند فشل الصوت السحابي، يمكن استخدام Supertonic 3 المحلي عند تفعيله. لا يتم استخدام صوت Android الآلي. زر المقاطعة يوقف محركات الصوت الثلاثة ويوقف الكلام الجاري قبل استئناف الاستماع. عند تفعيل «يا EZRA» تعمل خدمة استماع أمامية بإشعار دائم وقد يقيّدها نظام توفير البطارية.</Text>
                   </>
                 )}
                 </ScrollView>
