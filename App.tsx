@@ -4051,6 +4051,8 @@ export default function App() {
           </View>
           <View style={styles.mainTabBar} accessibilityRole="tablist">
             <TouchableOpacity
+              activeOpacity={0.72}
+              hitSlop={6}
               style={[styles.mainTab, !settingsVisible && styles.mainTabActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: !settingsVisible }}
@@ -4073,6 +4075,8 @@ export default function App() {
               <Text style={styles.mainTabLabel}>المحادثة</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              activeOpacity={0.72}
+              hitSlop={6}
               style={[styles.mainTab, settingsVisible && styles.mainTabActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: settingsVisible }}
