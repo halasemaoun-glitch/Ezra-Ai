@@ -261,7 +261,7 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
   const levelRef = useRef(level);
   const reducedMotionRef = useRef(false);
   const disposeRef = useRef<(() => void) | null>(null);
-  const [rendererFailed, setRendererFailed] = useState(false);
+  const [rendererFailed, setRendererFailed] = useState(false);\n  const fallbackPulse = useRef(new Animated.Value(0)).current;\n  const fallbackRotation = useRef(new Animated.Value(0)).current;\n  const fallbackFlow = useRef(new Animated.Value(0)).current;
 
   statusRef.current = status;
   levelRef.current = level;
@@ -284,6 +284,18 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
     disposeRef.current?.();
     disposeRef.current = null;
   }, []);
+
+  useEffect(() => {
+    if (!rendererFailed || reducedMotionRef.current) return;
+    const pulseLoop = Animated.loop(Animated.sequence([
+      Animated.timing(fallbackPulse, { toValue: 1, duration: 2100, useNativeDriver: true }),
+      Animated.timing(fallbackPulse, { toValue: 0, duration: 2100, useNativeDriver: true }),
+    ]));
+    const rotationLoop = Animated.loop(Animated.timing(fallbackRotation, { toValue: 1, duration: 18000, useNativeDriver: true }));
+    const flowLoop = Animated.loop(Animated.timing(fallbackFlow, { toValue: 1, duration: 12500, useNativeDriver: true }));
+    pulseLoop.start(); rotationLoop.start(); flowLoop.start();
+    return () => { pulseLoop.stop(); rotationLoop.stop(); flowLoop.stop(); };
+  }, [rendererFailed, fallbackPulse, fallbackRotation, fallbackFlow]);
 
   const onContextCreate = useCallback((gl: any) => {
     disposeRef.current?.();
@@ -404,11 +416,16 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
     <View style={[styles.stage, { width: stageSize, height: stageSize }]}>
       {rendererFailed ? (
         <View style={styles.fallback}>
-          <View style={[styles.fallbackAura, { width: stageSize * 0.98, height: stageSize * 0.98, borderRadius: stageSize * 0.49 }]} />
-          <View style={[styles.fallbackSphere, { width: stageSize * 0.82, height: stageSize * 0.82, borderRadius: stageSize * 0.41 }]}>
+          <Animated.View style={[styles.fallbackAura, { width: stageSize * 0.98, height: stageSize * 0.98, borderRadius: stageSize * 0.49, transform: [{ scale: fallbackPulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.04] }) }] }]} />
+          <Animated.View style={[styles.fallbackOrbit, { width: stageSize * 0.90, height: stageSize * 0.90, borderRadius: stageSize * 0.45, transform: [{ rotate: fallbackRotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]} />
+          <Animated.View style={[styles.fallbackSphere, { width: stageSize * 0.82, height: stageSize * 0.82, borderRadius: stageSize * 0.41, transform: [{ scale: fallbackPulse.interpolate({ inputRange: [0, 1], outputRange: [0.985, 1.015] }) }] }]}>
+            <Animated.View style={[styles.fallbackCloud, styles.fallbackCloudA, { transform: [{ rotate: fallbackFlow.interpolate({ inputRange: [0, 1], outputRange: ['-28deg', '332deg'] }) }, { translateX: fallbackFlow.interpolate({ inputRange: [0, 1], outputRange: [-stageSize * 0.06, stageSize * 0.08] }) }] }]} />
+            <Animated.View style={[styles.fallbackCloud, styles.fallbackCloudB, { transform: [{ rotate: fallbackFlow.interpolate({ inputRange: [0, 1], outputRange: ['22deg', '-338deg'] }) }, { translateY: fallbackFlow.interpolate({ inputRange: [0, 1], outputRange: [stageSize * 0.04, -stageSize * 0.08] }) }] }]} />
+            <View style={styles.fallbackInnerRim} />
             <View style={[styles.fallbackHighlight, { width: stageSize * 0.32, height: stageSize * 0.17, top: stageSize * 0.075, left: stageSize * 0.12, borderRadius: stageSize * 0.18 }]} />
-            <View style={[styles.fallbackCore, { width: stageSize * 0.26, height: stageSize * 0.26, borderRadius: stageSize * 0.13 }]} />
-          </View>
+            <View style={styles.fallbackCore} />
+          </Animated.View>
+          <Animated.View style={[styles.fallbackOrbitThin, { transform: [{ rotate: fallbackRotation.interpolate({ inputRange: [0, 1], outputRange: ['360deg', '0deg'] }) }] }]} />
         </View>
       ) : (
         <GLView style={styles.canvas} onContextCreate={onContextCreate} />
@@ -429,8 +446,14 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   fallback: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  fallbackAura: { position: 'absolute', backgroundColor: colors.orbIdleGlow, opacity: 0.24, shadowColor: colors.orbIdleAccent, shadowOpacity: 1, shadowRadius: 50, elevation: 20 },
-  fallbackSphere: { overflow: 'hidden', borderWidth: 2, borderColor: colors.orbIdleAccent, backgroundColor: colors.orbIdleBase, alignItems: 'center', justifyContent: 'center', shadowColor: colors.orbSpeakingGlow, shadowOpacity: 0.9, shadowRadius: 34, elevation: 24 },
-  fallbackHighlight: { position: 'absolute', backgroundColor: 'rgba(255,225,247,0.22)', transform: [{ rotate: '-32deg' }] },
-  fallbackCore: { backgroundColor: 'rgba(255,115,200,0.2)', borderWidth: 1, borderColor: 'rgba(255,191,231,0.35)' },
+  fallbackAura: { position: 'absolute', backgroundColor: colors.orbIdleGlow, opacity: 0.28, shadowColor: colors.orbIdleAccent, shadowOpacity: 1, shadowRadius: 54, elevation: 24 },
+  fallbackOrbit: { position: 'absolute', borderWidth: 1.5, borderColor: 'rgba(255,135,224,0.55)', borderTopColor: 'rgba(255,230,252,0.85)', shadowColor: colors.orbIdleAccent, shadowOpacity: 0.75, shadowRadius: 16, elevation: 6 },
+  fallbackOrbitThin: { position: 'absolute', width: '76%', height: '76%', borderRadius: 1000, borderWidth: 1, borderColor: 'rgba(175,95,255,0.38)', borderBottomColor: 'rgba(255,170,230,0.72)' },
+  fallbackSphere: { overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255,150,236,0.75)', backgroundColor: '#19051F', alignItems: 'center', justifyContent: 'center', shadowColor: colors.orbSpeakingGlow, shadowOpacity: 0.95, shadowRadius: 36, elevation: 28 },
+  fallbackCloud: { position: 'absolute', width: '76%', height: '54%', borderRadius: 1000, opacity: 0.72 },
+  fallbackCloudA: { backgroundColor: '#B20C9C', top: '12%', left: '-16%', shadowColor: '#FF4FCF', shadowOpacity: 0.9, shadowRadius: 28, elevation: 8 },
+  fallbackCloudB: { backgroundColor: '#5124A8', bottom: '5%', right: '-18%', shadowColor: '#B46BFF', shadowOpacity: 0.9, shadowRadius: 28, elevation: 8 },
+  fallbackInnerRim: { position: 'absolute', width: '86%', height: '86%', borderRadius: 1000, borderWidth: 1, borderColor: 'rgba(255,220,255,0.32)', shadowColor: '#F26CE5', shadowOpacity: 0.5, shadowRadius: 16 },
+  fallbackHighlight: { position: 'absolute', backgroundColor: 'rgba(255,225,247,0.25)', transform: [{ rotate: '-32deg' }], shadowColor: '#FFF1FC', shadowOpacity: 0.8, shadowRadius: 20 },
+  fallbackCore: { width: '38%', height: '38%', borderRadius: 1000, backgroundColor: 'rgba(255,75,207,0.14)', borderWidth: 1, borderColor: 'rgba(255,191,231,0.25)', shadowColor: '#FF4FCF', shadowOpacity: 0.9, shadowRadius: 28, elevation: 12 },
 });
