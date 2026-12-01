@@ -5303,7 +5303,7 @@ const styles = StyleSheet.create({
   voiceBrandDotOnline: { backgroundColor: '#79C99A' },
   voiceBrandDotOffline: { backgroundColor: '#D66B78' },
   voiceBrandStatusText: { color: '#817583', fontSize: 7, letterSpacing: 1.7 },
-  voiceTopButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: 'rgba(36,24,38,0.58)', borderWidth: 1, borderColor: 'rgba(164,65,108,0.38)', overflow: 'hidden' },
+  voiceTopButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: '#241321', borderWidth: 1, borderColor: 'rgba(198,89,151,0.48)', overflow: 'hidden' },
   voiceTopButtonText: { color: '#D8B8CE', fontSize: 18, lineHeight: 22 },
   settingsBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.76)', justifyContent: 'flex-end' },
   settingsPanel: { height: '90%', maxHeight: '92%', flexShrink: 1, backgroundColor: colors.surface, borderTopLeftRadius: radius.panel, borderTopRightRadius: radius.panel, borderWidth: 1, borderColor: colors.border, padding: spacing.xxl, paddingBottom: spacing.lg },
