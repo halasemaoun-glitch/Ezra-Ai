@@ -4055,7 +4055,7 @@ export default function App() {
                       { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'شخصية EZRA وطريقة تواصله وتفضيلاتك', icon: '✧', color: '#D58AB8' },
                       { id: 'memory', title: 'الذاكرة', subtitle: 'الذكريات والمعلومات التي يحتفظ بها EZRA', icon: '◈', color: '#B58BE4' },
                       { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك ومصادر المعرفة', icon: '▤', color: '#C58DBB' },
-                      { id: 'voice', title: 'الصوت', subtitle: 'الصوت الرجالي وHabibi واللهجة والاستماع', icon: '♫', color: '#E49BC6' },
+                      { id: 'voice', title: 'الصوت', subtitle: 'صوت EZRA المخصص والمحادثة المباشرة والاستماع', icon: '♫', color: '#E49BC6' },
                       { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'إدارة صلاحيات Android لكل ميزة بشكل مستقل', icon: '▣', color: '#B58BE4' },
                       { id: 'ai', title: 'الذكاء الاصطناعي المتقدم', subtitle: 'النموذج ومزوّد الخدمة وأسلوب الرد', icon: '✦', color: '#D58AB8' },
                     ] as const).map(item => (
