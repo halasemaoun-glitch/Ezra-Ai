@@ -1788,7 +1788,7 @@ export default function App() {
         interruptVoiceFramesRef.current = 0;
         Speech.stop();
         activeSpokenTextRef.current = '';
-        activeAudarSpeechRef.current = null;
+
         activeHabibiSpeechRef.current = null;
         void Promise.all([
           EzraAudarTts?.stopAudio().catch(() => {}),
@@ -1926,7 +1926,7 @@ export default function App() {
     if (speakingMessageId) {
       Speech.stop();
       activeSpokenTextRef.current = '';
-      activeAudarSpeechRef.current = null;
+
       activeHabibiSpeechRef.current = null;
       void Promise.all([
         EzraAudarTts?.stopAudio().catch(() => {}),
@@ -3322,7 +3322,7 @@ export default function App() {
     if (speakingMessageId) {
       // Cancel active speech engines before reopening the mic.
       activeSpokenTextRef.current = '';
-      activeAudarSpeechRef.current = null;
+
       activeHabibiSpeechRef.current = null;
       Speech.stop();
       await Promise.all([
@@ -3671,9 +3671,9 @@ export default function App() {
       activeSpokenTextRef.current = '';
       finishVoiceCaptureAfterPlayback();
       EzraHabibiTts?.stopAudio().catch(() => {});
-      EzraAudarTts?.stopAudio().catch(() => {});
+
       EzraSupertonic3?.stopAudio().catch(() => {});
-      activeAudarSpeechRef.current = null;
+
       activeHabibiSpeechRef.current = null;
       setSpeakingMessageId(null);
       return;
@@ -3686,7 +3686,7 @@ export default function App() {
     await EzraHabibiTts?.stopAudio().catch(() => {});
     
     await EzraSupertonic3?.stopAudio().catch(() => {});
-    activeAudarSpeechRef.current = null;
+
     activeHabibiSpeechRef.current = null;
     activeSupertonicSpeechRef.current = null;
     activeSpokenTextRef.current = text;
