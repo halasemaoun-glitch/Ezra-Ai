@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated } from 'react-native';
 import { AccessibilityInfo, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GLView } from 'expo-gl';
 import { colors, motion } from './theme';
