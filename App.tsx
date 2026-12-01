@@ -2810,8 +2810,7 @@ export default function App() {
                   if (previous.some(item => item.content.trim().toLocaleLowerCase() === candidateText.toLocaleLowerCase())) return previous;
                   return [data as MemoryItem, ...previous];
                 });
-              })
-              .catch(error => console.warn('Automatic EZRA memory save error:', error));
+              }, (error: unknown) => console.warn('Automatic EZRA memory save error:', error));
           }
         }
         // Start spoken playback as soon as the model reply arrives; saving history must not delay EZRA's voice.
