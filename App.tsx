@@ -1295,6 +1295,8 @@ export default function App() {
       }
       setKnowledgeImporting(true);
       setKnowledgeImportStatus('جارٍ تجهيز الملف وقراءته…');
+      // Give React Native one frame to paint the loading state before CPU-heavy parsing begins.
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       const extracted = await extractDocumentTextFromUri(
         file.name,
         file.uri,
