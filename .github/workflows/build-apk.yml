@@ -8,6 +8,7 @@ on:
       - ezra/live-voice-and-file-fix
       - ezra/android-audio-output-repair
       - ezra/recovery-full-app-custom-voice-v2
+      - ezra/memory-fix-v1
     paths:
       - '.github/workflows/build-apk.yml'
       - 'App.tsx'
