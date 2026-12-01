@@ -11,12 +11,15 @@ Deno.test("automatic extraction blocks sensitive disclosures in English and Arab
   assertEquals(isEligibleForAutomaticMemory("My medical diagnosis is something I want to talk about privately."), false);
   assertEquals(isEligibleForAutomaticMemory("رقم هاتف عائلتي هو شيء أريد حفظه هنا للتذكير."), false);
   assertEquals(isEligibleForAutomaticMemory("My bank account information should be remembered for later."), false);
+  assertEquals(isEligibleForAutomaticMemory("My email address is a private identifier I do not want saved."), false);
+  assertEquals(isEligibleForAutomaticMemory("رقم بطاقة الهوية الخاص بي أريد الاحتفاظ به في الذاكرة."), false);
 });
 
 Deno.test("candidate sanitizer rejects malformed, short, and sensitive memories", () => {
   assertEquals(sanitizeMemoryCandidate(null), null);
   assertEquals(sanitizeMemoryCandidate({ content: "short", category: "goal" }), null);
   assertEquals(sanitizeMemoryCandidate({ content: "My health condition is chronic.", category: "personal" }), null);
+  assertEquals(sanitizeMemoryCandidate({ content: "Contact me at test@example.com", category: "personal" }), null);
 });
 
 Deno.test("valid memory candidate is trimmed, capped, and category-normalized", () => {
