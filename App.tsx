@@ -4106,6 +4106,16 @@ export default function App() {
                       <Text style={{ color: '#F4D9EA', fontSize: 23, fontWeight: '800', textAlign: 'right' }}>اجعلي EZRA على طريقتك</Text>
                       <Text style={{ color: '#A99AA8', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 5 }}>خصصي رفيقك، ذاكرتك، صوته، ومعرفته وصلاحيات هاتفك من مكان واحد.</Text>
                     </View>
+                    <View style={{ padding: 13, borderRadius: 14, backgroundColor: '#1B151E', borderWidth: 1, borderColor: '#80516F', gap: 8, marginBottom: 10 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                        <View style={{ flex: 1, gap: 4 }}>
+                          <Text style={{ color: '#F5EAF2', fontSize: 13, fontWeight: '800', textAlign: 'right' }}>استماع EZRA في الخلفية (كلمة التنبيه)</Text>
+                          <Text style={{ color: '#A99AA8', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>فعّليها لتشغيل خدمة الاستماع أثناء استخدام تطبيقات أخرى. تتطلب إذن الميكروفون والإشعارات، وقد يحتاج هاتف OPPO إلى السماح بالتشغيل في الخلفية من إعدادات البطارية.</Text>
+                        </View>
+                        <Switch value={backgroundWakeEnabled} onValueChange={toggleBackgroundWake} trackColor={{ false: '#4A3547', true: '#B04B94' }} thumbColor={backgroundWakeEnabled ? '#F8D8F0' : '#C6B9C3'} />
+                      </View>
+                      <Text style={{ color: backgroundWakeEnabled ? '#A9D7B9' : '#E5B7C8', fontSize: 10, textAlign: 'right' }}>{backgroundWakeEnabled ? 'مفعّل · قولي «يا EZRA»' : 'غير مفعّل · شغّليه من هنا'}</Text>
+                    </View>
                     {([
                       { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'شخصية EZRA وطريقة تواصله وتفضيلاتك', icon: '✧', color: '#D58AB8' },
                       { id: 'memory', title: 'الذاكرة', subtitle: 'الذكريات والمعلومات التي يحتفظ بها EZRA', icon: '◈', color: '#B58BE4' },
