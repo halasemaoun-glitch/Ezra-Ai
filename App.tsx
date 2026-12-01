@@ -3395,7 +3395,7 @@ export default function App() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        quality: 0.7,
+        quality: 0.5,
         base64: true,
       });
       if (result.canceled || !result.assets[0]) return;
@@ -3404,8 +3404,8 @@ export default function App() {
         Alert.alert('تعذّر قراءة الصورة', 'لم نتمكن من تجهيز الصورة لإرسالها. حاول اختيار صورة أخرى.');
         return;
       }
-      if (asset.base64.length > 3.5 * 1024 * 1024) {
-        Alert.alert('الصورة كبيرة جدًا', 'اختر صورة أصغر حتى نتمكن من تحليلها.');
+      if (asset.base64.length > 1.4 * 1024 * 1024) {
+        Alert.alert('الصورة كبيرة جدًا', 'اختاري صورة أصغر أو التقطي صورة بدقة أقل حتى نتمكن من تحليلها.');
         return;
       }
       const mimeType = asset.mimeType || 'image/jpeg';
