@@ -90,7 +90,7 @@ export const shadows = {
 
 /** Motion is intentionally restrained; tabs remain instant peers, never slide. */
 export const motion = {
-  duration: { feedback: 120, state: 180, element: 240, surface: 320, cinematic: 520 },
+  duration: { feedback: 90, state: 130, element: 170, surface: 220, cinematic: 360 },
   easing: {
     enter: 'cubic-bezier(0.23, 1, 0.32, 1)',
     move: 'cubic-bezier(0.77, 0, 0.175, 1)',
