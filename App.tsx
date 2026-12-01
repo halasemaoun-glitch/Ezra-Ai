@@ -3326,14 +3326,9 @@ export default function App() {
   };
 
   const startListening = async () => {
-    if (voiceStartInFlightRef.current && !isListening) {
-      autoListenRef.current = false;
-      setAutoListen(false);
-      AsyncStorage.setItem('ezra:autoListen', 'false').catch(() => {});
-      voiceStartInFlightRef.current = false;
-      ExpoSpeechRecognitionModule.abort();
-      return;
-    }
+    // A second tap while the microphone is connecting must not abort the first
+    // request; Android permission and Gemini Live setup can take a moment.
+    if (voiceStartInFlightRef.current && !isListening) return;
     if (liveVoiceSessionRef.current) {
       const activeLiveSession = liveVoiceSessionRef.current;
       liveVoiceSessionRef.current = null;
@@ -4040,7 +4035,11 @@ export default function App() {
             />
             <TouchableOpacity
               style={[styles.voiceMic, isListening && styles.voiceMicActive, !!speakingMessageId && styles.voiceMicSpeaking]}
-              onPress={startListening}
+              onPress={() => { void startListening().catch(error => {
+                console.warn('EZRA mic button failed:', error);
+                Alert.alert('تعذّر تشغيل الميكروفون', 'تأكدي من إذن الميكروفون ثم حاولي مرة أخرى.');
+              }); }}
+              hitSlop={14}
               activeOpacity={0.82}
               accessibilityRole="button"
               accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث الآن' : isListening ? 'إيقاف الاستماع' : 'ابدأ التحدث مع إزرا'}
