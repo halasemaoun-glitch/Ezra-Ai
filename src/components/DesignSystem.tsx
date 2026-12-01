@@ -212,8 +212,8 @@ export function EzraIconButton({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: radius.full,
-        opacity: disabled ? 0.42 : pressed ? 0.78 : 1,
-        transform: [{ scale: pressed && !disabled ? componentTokens.button.pressedScale : 1 }],
+        opacity: disabled ? 0.42 : pressed ? 0.72 : 1,
+        transform: [{ scale: pressed && !disabled ? 0.97 : 1 }],
       }, style]}
     >
       <EzraIcon name={name} color={color} size={size} />
