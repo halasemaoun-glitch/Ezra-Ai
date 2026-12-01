@@ -448,6 +448,7 @@ export default function App() {
   const [attachmentImporting, setAttachmentImporting] = useState(false);
   const [attachmentImportName, setAttachmentImportName] = useState('');
   const [knowledgeImporting, setKnowledgeImporting] = useState(false);
+  const [knowledgeImportStatus, setKnowledgeImportStatus] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [voiceLevel, setVoiceLevel] = useState(0);
   const [micSensitivity, setMicSensitivity] = useState(DEFAULT_MIC_SENSITIVITY);
@@ -1293,12 +1294,14 @@ export default function App() {
         return;
       }
       setKnowledgeImporting(true);
+      setKnowledgeImportStatus('جارٍ تجهيز الملف وقراءته…');
       const extracted = await extractDocumentTextFromUri(
         file.name,
         file.uri,
         sourceSizeBytes,
         MAX_EXTRACTED_DOCUMENT_BYTES,
       );
+      setKnowledgeImportStatus('تم استخراج النص، جارٍ حفظه…');
       const now = new Date().toISOString();
       const next: KnowledgeDocument[] = [{
         id: `knowledge-${Date.now()}`,
@@ -1311,6 +1314,7 @@ export default function App() {
       }, ...knowledgeDocuments];
       await AsyncStorage.setItem(`ezra:knowledgeLibrary:${session.user.id}`, JSON.stringify(next));
       setKnowledgeDocuments(next);
+      setKnowledgeImportStatus('جارٍ مزامنة الملف مع حسابك…');
       const { error } = await supabase
         .from('knowledge_documents')
         .upsert(knowledgeDocumentsToCloud([next[0]], session.user.id), { onConflict: 'owner_id,id' });
@@ -1327,6 +1331,7 @@ export default function App() {
       Alert.alert('تعذّرت إضافة الملف', error instanceof Error ? error.message : 'لم نتمكن من قراءة الملف أو حفظه. حاول مرة أخرى.');
     } finally {
       setKnowledgeImporting(false);
+      setKnowledgeImportStatus('');
     }
   };
 
@@ -4298,9 +4303,9 @@ export default function App() {
                       <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>حتى 100 مادة، وبحد أقصى 50 ميغابايت للملف الأصلي والنص المستخرج. تُقرأ ملفات PDF المصوّرة باستخدام OCR على الجهاز.</Text>
                     </View>
                     <TouchableOpacity onPress={addKnowledgeDocument} disabled={!knowledgeLoaded || knowledgeLoading || knowledgeImporting || !!knowledgeError || knowledgeDocuments.filter(item => !item.deletedAt).length >= 100} style={{ borderRadius: 15, paddingVertical: 14, alignItems: 'center', backgroundColor: '#754765', borderWidth: 1, borderColor: '#C58DBB', opacity: !knowledgeLoaded || knowledgeLoading || knowledgeImporting || !!knowledgeError || knowledgeDocuments.filter(item => !item.deletedAt).length >= 100 ? 0.55 : 1 }}>
-                      <Text style={{ color: '#FFF0F8', fontSize: 14, fontWeight: '800' }}>{knowledgeImporting ? 'جارٍ استخراج نص الملف…' : knowledgeLoading ? 'جارٍ تحميل المكتبة…' : '＋ إضافة ملف إلى مكتبة المعرفة'}</Text>
+                      <Text style={{ color: '#FFF0F8', fontSize: 14, fontWeight: '800' }}>{knowledgeImporting ? (knowledgeImportStatus || 'جارٍ معالجة الملف…') : knowledgeLoading ? 'جارٍ تحميل المكتبة…' : '＋ إضافة ملف إلى مكتبة المعرفة'}</Text>
                     </TouchableOpacity>
-                    {knowledgeImporting ? <Text style={{ color: '#D5A9CC', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>يجري استخراج النص محليًا. قد تستغرق ملفات PDF المصوّرة وقتًا؛ لا تغلقي الصفحة.</Text> : null}
+                    {knowledgeImporting ? <Text style={{ color: '#D5A9CC', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>{knowledgeImportStatus} الملفات المصوّرة أو الكبيرة قد تحتاج وقتًا، وسيبقى التطبيق على هذه الصفحة.</Text> : null}
                     <TextInput value={knowledgeSearch} onChangeText={setKnowledgeSearch} placeholder="ابحث باسم الملف أو داخل محتواه…" placeholderTextColor="#817482" style={{ minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: '#594253', backgroundColor: '#17121A', color: '#F5EAF2', paddingHorizontal: 13, textAlign: 'right', writingDirection: 'rtl' }} accessibilityLabel="البحث في أسماء الملفات ومحتوياتها" />
                     <View style={{ gap: 8 }}>
                       <Text style={{ color: '#B9AAB7', fontSize: 10, textAlign: 'right' }}>تصنيف الملفات</Text>
