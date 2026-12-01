@@ -28,3 +28,13 @@ Deno.test("extracts Gemini text across response parts and rejects malformed repl
   assertEquals(extractGeminiReply({ candidates: [] }), null);
   assertEquals(extractGeminiReply({ candidates: [{ content: { parts: [{ text: " " }] } }] }), null);
 });
+
+
+Deno.test("Gemini receives multiple sampled video frames in chronological order", () => {
+  const frames = ["data:image/jpeg;base64,AAAA", "data:image/png;base64,BBBB"];
+  const payload = buildGeminiPayload({ ...base, imageDataUrls: frames, input: "حلل تسلسل الفيديو" });
+  assertEquals(payload.contents[0].parts.slice(1), [
+    { inlineData: { mimeType: "image/jpeg", data: "AAAA" } },
+    { inlineData: { mimeType: "image/png", data: "BBBB" } },
+  ]);
+});
