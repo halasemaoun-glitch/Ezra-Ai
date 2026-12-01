@@ -1,4 +1,4 @@
-const sensitiveMemoryPattern = /password|passcode|otp|verification code|credit card|bank account|medical diagnosis|health condition|sexual|religion|politic|exact location|address|phone number|credential|كلمة المرور|رمز التحقق|رمز سري|بطاقة ائتمان|حساب بنكي|بيانات صحية|مرض|تشخيص|علاج|دواء|عنوان|رقم هاتف|سياسة|دين|جنس|موقع دقيق/iu;
+const sensitiveMemoryPattern = /password|passcode|otp|verification code|credit card|bank account|medical diagnosis|health condition|sexual|religion|politic|exact location|address|phone number|email address|passport|national id|identity card|date of birth|credential|\\b[\\w.+-]+@[\\w.-]+\\.\\w+\\b|\\b\\d{7,}\\b|كلمة المرور|رمز التحقق|رمز سري|بطاقة ائتمان|حساب بنكي|بيانات صحية|مرض|تشخيص|علاج|دواء|عنوان|رقم هاتف|بريد إلكتروني|بريد الكتروني|جواز سفر|بطاقة الهوية|رقم وطني|تاريخ ميلاد|سياسة|دين|جنس|موقع دقيق/iu;
 
 export function isEligibleForAutomaticMemory(userText: string): boolean {
   const text = userText.trim();
