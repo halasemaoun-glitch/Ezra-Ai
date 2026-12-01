@@ -4,6 +4,7 @@ import { GROQ_VISION_MODEL, normalizeAiModel } from "../../../src/ai/aiModelSett
 export type GroqRequestOptions = {
   input: string;
   imageDataUrl: string;
+  imageDataUrls?: string[];
   voiceMode: boolean;
   responseLanguage: "ar" | "en";
   approvedMemories: string[];
@@ -26,15 +27,16 @@ export type GroqChatPayload = {
 };
 
 export function buildGroqChatPayload(options: GroqRequestOptions): GroqChatPayload {
-  const { input, imageDataUrl, voiceMode, responseLanguage, approvedMemories } = options;
-  const userContent: GroqUserContent = imageDataUrl
+  const { input, imageDataUrl, imageDataUrls = [], voiceMode, responseLanguage, approvedMemories } = options;
+  const images = imageDataUrl ? [imageDataUrl] : imageDataUrls;
+  const userContent: GroqUserContent = images.length
     ? [
         { type: "text", text: input },
-        { type: "image_url", image_url: { url: imageDataUrl } },
+        ...images.map((url) => ({ type: "image_url" as const, image_url: { url } })),
       ]
     : input;
   return {
-    model: imageDataUrl ? GROQ_VISION_MODEL : normalizeAiModel("groq", options.model),
+    model: images.length ? GROQ_VISION_MODEL : normalizeAiModel("groq", options.model),
     messages: [
       {
         role: "system",
