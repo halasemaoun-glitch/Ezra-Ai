@@ -1,0 +1,40 @@
+name: EZRA recovery branch checks
+
+on:
+  push:
+    branches:
+      - ezra/recovery-full-app-custom-voice-v2
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  app-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Expo configuration check
+        run: npx expo-doctor
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Android bundle export
+        run: npx expo export --platform android
+  voice-edge-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check custom voice Edge Function
+        run: deno check supabase/functions/ezra-voice/index.ts
