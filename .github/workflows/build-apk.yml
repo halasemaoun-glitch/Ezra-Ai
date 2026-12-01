@@ -1,4 +1,5 @@
 name: Build EZRA APK (GitHub only) # WebCrypto initialized before App module import
+# UX speed, command routing, and knowledge retrieval improvements
 
 on:
   push:
