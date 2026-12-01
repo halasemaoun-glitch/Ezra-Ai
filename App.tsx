@@ -2393,17 +2393,18 @@ export default function App() {
     if (appMatch) {
       const requestedApp = appMatch[1].trim();
       const aliases: Record<string, string> = {
+        'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'mail': 'Gmail', 'البريد': 'Gmail', 'البريد الالكتروني': 'Gmail', 'ايميل': 'Gmail', 'الإيميل': 'Gmail',
         'واتساب': 'WhatsApp', 'يوتيوب': 'YouTube', 'كروم': 'Chrome',
         'انستغرام': 'Instagram', 'انستجرام': 'Instagram', 'انستا': 'Instagram', 'فيسبوك': 'Facebook',
         'ماسنجر': 'Messenger', 'تيك توك': 'TikTok', 'تيليجرام': 'Telegram', 'تلغرام': 'Telegram', 'تيليغرام': 'Telegram',
-        'خرائط': 'Maps', 'الخرائط': 'Maps', 'الكاميرا': 'Camera',
+        'خرائط': 'Maps', 'الخرائط': 'Maps', 'كاميرا': 'Camera', 'الكاميرا': 'Camera',
         'الساعة': 'Clock', 'الاعدادات': 'Settings', 'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'ايميل': 'Gmail', 'البريد الالكتروني': 'Gmail',
         'البريد': 'Gmail', 'الهاتف': 'Phone', 'المكالمات': 'Phone',
         'الرسائل': 'Messages', 'جهات الاتصال': 'Contacts', 'الاسماء': 'Contacts',
         'التقويم': 'Calendar', 'الروزنامة': 'Calendar', 'الملفات': 'Files',
         'مدير الملفات': 'Files', 'المعرض': 'Photos', 'الصور': 'Photos',
-        'متجر بلاي': 'Play Store', 'بلاي ستور': 'Play Store',
-        'سبوتيفاي': 'Spotify', 'الحاسبة': 'Calculator', 'الالة الحاسبة': 'Calculator'
+        'متجر بلاي': 'Play Store', 'بلاي ستور': 'Play Store', 'بلاي': 'Play Store',
+        'سبوتيفاي': 'Spotify', 'تطبيق الموسيقى': 'Spotify', 'الحاسبة': 'Calculator', 'الالة الحاسبة': 'Calculator', 'آلة حاسبة': 'Calculator', 'تقويم': 'Calendar', 'فوتوشوب': 'Photos'
       };
       const appName = aliases[requestedApp] || requestedApp;
       if (!/^(الفلاش|الكشاف|المنبه|المؤقت)$/.test(requestedApp)) {
