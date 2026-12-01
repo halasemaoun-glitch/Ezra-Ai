@@ -59,3 +59,14 @@ Deno.test("rejects malformed or empty provider replies safely", () => {
   assertEquals(extractGroqReply({ choices: [{ message: { content: "  " } }] }), null);
   assertEquals(extractGroqReply({ choices: [{ message: {} }] }), null);
 });
+
+
+Deno.test("video frame arrays route through vision and preserve frame order", () => {
+  const frames = ["data:image/jpeg;base64,AAAA", "data:image/jpeg;base64,BBBB", "data:image/jpeg;base64,CCCC"];
+  const payload = buildGroqChatPayload({ ...base, imageDataUrls: frames, input: "حلل الفيديو" });
+  assertEquals(payload.model, "qwen/qwen3.8-27b");
+  assert(Array.isArray(payload.messages[1].content));
+  if (Array.isArray(payload.messages[1].content)) {
+    assertEquals(payload.messages[1].content.slice(1), frames.map(url => ({ type: "image_url", image_url: { url } })));
+  }
+});
