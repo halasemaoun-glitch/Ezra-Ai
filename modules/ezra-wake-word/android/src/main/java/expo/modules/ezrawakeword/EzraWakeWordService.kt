@@ -256,11 +256,12 @@ class EzraWakeWordService : Service(), RecognitionListener {
     val notification = builder
       .setSmallIcon(android.R.drawable.ic_btn_speak_now)
       .setContentTitle("لديك طلب صوتي من EZRA")
-      .setContentText("افتح EZRA لمتابعة طلبك")
+      .setContentText("تم حفظ طلبك الصوتي · افتح EZRA للمتابعة")
       .setContentIntent(pendingIntent)
       .setAutoCancel(true)
       .setCategory(Notification.CATEGORY_MESSAGE)
       .setVisibility(Notification.VISIBILITY_PRIVATE)
+      .setOnlyAlertOnce(true)
       .build()
     getSystemService(NotificationManager::class.java)
       .notify(WAKE_NOTIFICATION_ID, notification)
