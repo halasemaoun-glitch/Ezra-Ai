@@ -205,10 +205,13 @@ class EzraWakeWordService : Service(), RecognitionListener {
         // Execute supported accessibility commands against the app that is currently visible,
         // without bringing EZRA to the foreground and stealing that app's window focus.
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().remove(PENDING_COMMAND).apply()
+        // Keep the wake listener available for the next request while EZRA stays in the background.
+        wakeTriggered = false
+        scheduleRetry(650)
       } else {
         openPendingCommand()
+        stopSelf()
       }
-      stopSelf()
     }
   }
 
