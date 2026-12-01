@@ -178,7 +178,7 @@ class EzraWakeWordService : Service(), RecognitionListener {
 
   private fun inspectResults(results: ArrayList<String>?) {
     if (stopping || wakeTriggered || results.isNullOrEmpty()) return
-    val wakePattern = Regex("(?<![\\p{L}\\p{N}])(?:يا\\s*)?(?:ازرا|ايزرا|عذرا|ezra)(?![\\p{L}\\p{N}])")
+    val wakePattern = Regex("(?<![\\p{L}\\p{N}])(?:(?:يا|hey|okay|ok|hi)\\s*)?(?:ازرا|ايزرا|عذرا|ezra)(?![\\p{L}\\p{N}])")
     val recognized = results.firstOrNull { candidate ->
       wakePattern.containsMatchIn(normalizeRecognitionText(candidate))
     }?.trim().orEmpty()
@@ -186,7 +186,7 @@ class EzraWakeWordService : Service(), RecognitionListener {
 
     wakeTriggered = true
     val command = recognized
-      .replaceFirst(Regex("(?i)(?:(?:يا|hey|okay|ok)\\s*)?(?:(?:إ|ا)?زرا|ايزرا|عذرا|ezra)"), "")
+      .replaceFirst(Regex("(?i)(?:(?:يا|hey|okay|ok|hi)\\s*)?(?:(?:إ|ا)?زرا|ايزرا|عذرا|ezra)"), "")
       .trim(' ', ',', '،', '.', '!', '?', '؟', ':', ';', '؛', '-')
     getSharedPreferences(PREFERENCES, MODE_PRIVATE)
       .edit()
