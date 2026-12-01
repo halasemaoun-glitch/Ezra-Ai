@@ -28,6 +28,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
+import * as VideoThumbnails from 'expo-video-thumbnails';
 import * as Speech from 'expo-speech';
 import { createAudioPlayer } from 'expo-audio';
 import {
@@ -142,7 +143,8 @@ const formatBytes = (bytes: number) => {
 type Attachment = {
   uri: string;
   name: string;
-  kind: 'image' | 'file';
+  kind: 'image' | 'file' | 'video';
+  framesDataUrls?: string[];
   mimeType?: string;
   base64?: string;
   textContent?: string;
@@ -2596,7 +2598,9 @@ export default function App() {
       if (text || attachment) {
         const attachmentPrompt = attachment?.kind === 'image'
           ? 'Please inspect the attached image carefully and answer the user\'s question. If no question was provided, describe the image and any readable text.'
-          : attachment?.textContent
+          : attachment?.kind === 'video'
+            ? `Analyze the attached video's ${attachment.framesDataUrls?.length ?? 0} sampled frames in chronological order. Describe visible events and changes; these are samples, not continuous video. If no question is provided, summarize the sequence.`
+            : attachment?.textContent
             ? (() => {
                 const excerpt = selectRelevantDocumentText(attachment.textContent!, text, 12000);
                 const shortened = excerpt.length < attachment.textContent!.length;
@@ -2697,7 +2701,9 @@ export default function App() {
           model: requestModel,
           ...(attachment?.kind === 'image' && attachment.base64
             ? { imageDataUrl: `data:${attachment.mimeType || 'image/jpeg'};base64,${attachment.base64}` }
-            : {}),
+            : attachment?.kind === 'video' && attachment.framesDataUrls?.length
+              ? { imageDataUrls: attachment.framesDataUrls }
+              : {}),
         };
         const aiRequest = await Promise.race([
           supabase.functions.invoke('smart-service', { body: requestBody })
@@ -2752,7 +2758,7 @@ export default function App() {
             });
           }
         }
-        const groqVisionRequest = requestProvider === 'groq' && attachment?.kind === 'image' && !!attachment.base64;
+        const groqVisionRequest = requestProvider === 'groq' && ((attachment?.kind === 'image' && !!attachment.base64) || (attachment?.kind === 'video' && !!attachment.framesDataUrls?.length));
         const selectedAiConfigUnavailable = !aiError && !aiData?.fallbackFrom && (requestProvider === 'gemini'
           ? aiData?.provider !== 'gemini' || aiData?.model !== requestModel
           : !groqVisionRequest && requestModel !== DEFAULT_AI_MODELS.groq && aiData?.model !== requestModel);
@@ -3419,6 +3425,51 @@ export default function App() {
     }
   };
 
+  const pickVideo = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+        allowsEditing: false,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      if ((asset.duration ?? 0) > 180000) {
+        Alert.alert('الفيديو طويل جدًا', 'اختاري فيديو لا يتجاوز 3 دقائق.');
+        return;
+      }
+      if ((asset.fileSize ?? 0) > 80 * 1024 * 1024) {
+        Alert.alert('الفيديو كبير جدًا', 'اختاري فيديو أصغر من 80 ميغابايت.');
+        return;
+      }
+      setAttachmentImportName(asset.fileName || 'فيديو');
+      setAttachmentImporting(true);
+      const duration = asset.duration ?? 0;
+      const times = duration > 0
+        ? Array.from(new Set([0, Math.floor(duration * 0.25), Math.floor(duration * 0.5), Math.floor(duration * 0.75), Math.max(0, duration - 250)]))
+        : [0, 1000, 2000];
+      const framesDataUrls: string[] = [];
+      for (const time of times.slice(0, 5)) {
+        try {
+          const frame = await VideoThumbnails.getThumbnailAsync(asset.uri, { time, quality: 0.4 });
+          const base64 = await FileSystem.readAsStringAsync(frame.uri, { encoding: FileSystem.EncodingType.Base64 });
+          if (base64 && base64.length < 1.4 * 1024 * 1024) framesDataUrls.push(`data:${frame.mimeType || 'image/jpeg'};base64,${base64}`);
+        } catch (frameError) {
+          console.warn('Video frame extraction failed:', frameError);
+        }
+      }
+      if (!framesDataUrls.length) {
+        Alert.alert('تعذّر تحليل الفيديو', 'لم نستطع استخراج لقطات منه. جربي فيديو آخر.');
+        return;
+      }
+      setAttachment({ uri: asset.uri, name: asset.fileName || 'فيديو مرفق', kind: 'video', mimeType: asset.mimeType || 'video/mp4', framesDataUrls, sizeBytes: asset.fileSize });
+    } catch {
+      Alert.alert('الفيديو غير متاح', 'تعذّر فتح الفيديو أو استخراج لقطاته.');
+    } finally {
+      setAttachmentImporting(false);
+      setAttachmentImportName('');
+    }
+  };
+
   const pickملف = async () => {
     let importStarted = false;
     try {
@@ -3469,6 +3520,7 @@ export default function App() {
   const chooseAttachment = () => {
     Alert.alert('إرفاق بالرسالة', 'اختر ما تريد إرفاقه.', [
       { text: 'صورة', onPress: pickImage },
+      { text: 'فيديو (حتى 3 دقائق)', onPress: pickVideo },
       { text: 'ملف', onPress: pickملف },
       { text: 'إلغاء', style: 'cancel' },
     ]);
@@ -5048,7 +5100,7 @@ export default function App() {
                         accessibilityLabel={`فتح المرفق ${item.attachment.name}`}
                       >
                         <Text style={styles.attachmentIcon}>
-                          {item.attachment.kind === 'image' ? '▧' : '▤'}
+                          {item.attachment.kind === 'image' ? '▧' : item.attachment.kind === 'video' ? '▶' : '▤'}
                         </Text>
                         <View style={styles.attachmentDetails}>
                           <Text style={styles.attachmentName} numberOfLines={1}>
@@ -5105,7 +5157,7 @@ export default function App() {
             )}
             <View style={styles.pendingAttachmentDetails}>
               <Text style={styles.pendingText} numberOfLines={1}>
-                {attachment.kind === 'image' ? 'صورة جاهزة للتحليل' : 'ملف جاهز للقراءة'}
+                {attachment.kind === 'image' ? 'صورة جاهزة للتحليل' : attachment.kind === 'video' ? `فيديو جاهز للتحليل · ${attachment.framesDataUrls?.length ?? 0} لقطات` : 'ملف جاهز للقراءة'}
               </Text>
               <Text style={styles.pendingFileName} numberOfLines={1}>{attachment.name}</Text>
               {!!attachment.sizeBytes && <Text style={styles.attachmentSize}>{formatBytes(attachment.sizeBytes)}</Text>}
