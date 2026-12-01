@@ -178,9 +178,14 @@ void main() {
   float filamentB = sin(fluid.y * 21.0 - fluid.z * 15.0 + surfaceTime * 0.29);
   float microFilament = pow(max(0.0, filamentA * filamentB), 7.0);
 
-  vec3 body = mix(uBaseColor, uAccentColor, 0.12 + fluidVein * 0.54 + cloud * 0.18);
-  body = mix(body, uGlowColor, innerCurrent * 0.22);
-  body += uGlowColor * abs(heightField) * 0.035;
+  // The plasma slowly cycles through pink, violet and wine tones even while idle.
+  float hueDrift = 0.5 + 0.5 * sin(surfaceTime * 0.22 + fluid.x * 2.4 - fluid.z * 1.8 + cloud * 2.1);
+  float colorFlow = 0.5 + 0.5 * sin(surfaceTime * 0.31 + fluid.y * 3.0 + fluid.x * 1.6);
+  vec3 driftingAccent = mix(uAccentColor, uGlowColor, hueDrift * 0.72);
+  vec3 driftingGlow = mix(uGlowColor, uAccentColor, colorFlow * 0.42);
+  vec3 body = mix(uBaseColor, driftingAccent, 0.12 + fluidVein * 0.54 + cloud * 0.18);
+  body = mix(body, driftingGlow, innerCurrent * 0.22 + colorFlow * 0.08);
+  body += driftingGlow * abs(heightField) * 0.035;
   vec3 color = body * (0.16 + diffuse * 1.08 + fillDiffuse * 0.16);
   float rimLight = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.1);
   color += uGlowColor * (fresnel * 0.82 + rimLight * 0.34 + fluidVein * (0.13 + uEnergy * 0.20));
