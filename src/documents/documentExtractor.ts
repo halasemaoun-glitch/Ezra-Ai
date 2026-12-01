@@ -252,6 +252,19 @@ export async function extractDocumentTextFromUri(
     throw new Error('حجم الملف يتجاوز الحد الأقصى البالغ 50 ميغابايت.');
   }
 
+  // Read simple text formats directly as a string. This avoids allocating a
+  // second 50 MB Uint8Array and then decoding it, which can spike memory and
+  // freeze lower-memory Android devices while importing knowledge files.
+  if (['txt', 'md', 'csv', 'json'].includes(extension)) {
+    const content = (await sourceFile.text()).replace(/^\\uFEFF/, '').trim();
+    if (!content) throw new Error('الملف فارغ أو لا يحتوي على نص قابل للاستخراج.');
+    const extractedBytes = new TextEncoder().encode(content).byteLength;
+    if (extractedBytes > maxExtractedBytes) {
+      throw new Error('النص المستخرج أكبر من الحد المسموح (50 ميغابايت). قسّم المستند إلى ملفات أصغر.');
+    }
+    return { content, extension, extractedBytes };
+  }
+
   const sourceBytes = await sourceFile.bytes();
   if (!sourceBytes.byteLength) throw new Error('تعذّرت قراءة الملف المحدد من مساحة التخزين أو أن الملف فارغ.');
   if (sourceBytes.byteLength > MAX_DOCUMENT_SOURCE_BYTES) {
