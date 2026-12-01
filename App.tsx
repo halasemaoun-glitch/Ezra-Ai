@@ -3452,7 +3452,7 @@ export default function App() {
         try {
           const frame = await VideoThumbnails.getThumbnailAsync(asset.uri, { time, quality: 0.4 });
           const base64 = await FileSystem.readAsStringAsync(frame.uri, { encoding: FileSystem.EncodingType.Base64 });
-          if (base64 && base64.length < 1.05 * 1024 * 1024) framesDataUrls.push(`data:${frame.mimeType || 'image/jpeg'};base64,${base64}`);
+          if (base64 && base64.length < 1.05 * 1024 * 1024) framesDataUrls.push(`data:${'image/jpeg'};base64,${base64}`);
         } catch (frameError) {
           console.warn('Video frame extraction failed:', frameError);
         }
