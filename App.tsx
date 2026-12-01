@@ -4626,8 +4626,8 @@ export default function App() {
                   </View>
                 </View>
                 <View style={{ padding: 15, borderRadius: 15, backgroundColor: '#241625', borderWidth: 1, borderColor: '#80516F', gap: 8 }}>
-                  <Text style={{ color: '#F5DDED', fontSize: 14, fontWeight: '800', textAlign: 'right' }}>Gemini Live — الصوت المباشر الأساسي</Text>
-                  <Text style={{ color: '#D8C2D2', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>هذا المحرك مسؤول عن المحادثة الصوتية المباشرة ويولّد الصوت من Gemini نفسه. إذا تعذّر الاتصال، يعود EZRA إلى الاستماع المحلي والرد النصي عبر نموذج المحادثة الاحتياطي، ثم يحاول الصوت المخصص أو Supertonic المحلي عند تفعيله. الصوت المخصص لا يستبدل Gemini Live.</Text>
+                  <Text style={{ color: '#F5DDED', fontSize: 14, fontWeight: '800', textAlign: 'right' }}>Gemini Live — خيار صوتي غير مفعّل حاليًا</Text>
+                  <Text style={{ color: '#D8C2D2', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>ملاحظة: Gemini Live غير مستخدم حاليًا في محادثة الصفحة الرئيسية. المحادثة الحالية تعتمد على التعرف الصوتي المحلي ثم رد EZRA، ويُشغَّل الرد عبر محرك الصوت المختار/المتاح. اختيار صوت Gemini هنا لن يغيّر الصوت الحالي إلى أن يتم تفعيل مسار Gemini Live.</Text>
                   <Text style={{ color: '#A9D7B9', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>حالة Gemini Live: {geminiLiveStatus}</Text>
                 </View>
                 <View style={[styles.settingRow, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
