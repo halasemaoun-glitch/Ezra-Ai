@@ -1657,7 +1657,7 @@ export default function App() {
     
     activeHabibiSpeechRef.current = null;
     void Promise.all([
-      EzraAudarTts?.stopAudio().catch(() => {}),
+
       EzraHabibiTts?.stopAudio().catch(() => {}),
     ]);
     setIsListening(false);
@@ -1791,7 +1791,7 @@ export default function App() {
 
         activeHabibiSpeechRef.current = null;
         void Promise.all([
-          EzraAudarTts?.stopAudio().catch(() => {}),
+
           EzraHabibiTts?.stopAudio().catch(() => {}),
         ]);
         setSpeakingMessageId(null);
@@ -1929,7 +1929,7 @@ export default function App() {
 
       activeHabibiSpeechRef.current = null;
       void Promise.all([
-        EzraAudarTts?.stopAudio().catch(() => {}),
+
         EzraHabibiTts?.stopAudio().catch(() => {}),
       ]);
       setSpeakingMessageId(null);
@@ -3326,7 +3326,7 @@ export default function App() {
       activeHabibiSpeechRef.current = null;
       Speech.stop();
       await Promise.all([
-        EzraAudarTts?.stopAudio().catch(() => {}),
+
         EzraHabibiTts?.stopAudio().catch(() => {}),
       ]);
       setSpeakingMessageId(null);
