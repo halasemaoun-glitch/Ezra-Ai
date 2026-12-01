@@ -29,6 +29,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import * as Speech from 'expo-speech';
+import { createAudioPlayer } from 'expo-audio';
 import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
@@ -446,6 +447,7 @@ export default function App() {
   const audarReadyRef = useRef(false);
   const audarInitPromiseRef = useRef<Promise<boolean> | null>(null);
   const activeSpokenTextRef = useRef('');
+  const customVoicePlayerRef = useRef<any>(null);
   const habibiAutoInitStartedRef = useRef(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speechRate, setSpeechRate] = useState(DEFAULT_EZRA_VOICE.rate);
@@ -3782,6 +3784,8 @@ export default function App() {
   const speak = async (text: string, messageId: string) => {
     if (speakingMessageId === messageId) {
       Speech.stop();
+      try { customVoicePlayerRef.current?.pause(); customVoicePlayerRef.current?.remove(); } catch {}
+      customVoicePlayerRef.current = null;
       activeSupertonicSpeechRef.current = null;
       activeSpokenTextRef.current = '';
       finishVoiceCaptureAfterPlayback();
@@ -3794,6 +3798,8 @@ export default function App() {
       return;
     }
     Speech.stop();
+    try { customVoicePlayerRef.current?.pause(); customVoicePlayerRef.current?.remove(); } catch {}
+    customVoicePlayerRef.current = null;
     await EzraHabibiTts?.stopAudio().catch(() => {});
     await EzraAudarTts?.stopAudio().catch(() => {});
     await EzraSupertonic3?.stopAudio().catch(() => {});
@@ -3802,6 +3808,42 @@ export default function App() {
     activeSupertonicSpeechRef.current = null;
     activeSpokenTextRef.current = text;
     setSpeakingMessageId(messageId);
+    // Preferred cloud voice: ElevenLabs, with Fish Audio fallback handled by Supabase.
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error('Session expired');
+      const response = await fetch(`${supabase.supabaseUrl}/functions/v1/ezra-voice`, {
+        method: 'POST',
+        headers: { apikey: supabase.supabaseKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody?.error || 'Custom voice service failed');
+      }
+      const audioData = await response.json();
+      if (typeof audioData?.audioBase64 !== 'string') throw new Error('Invalid audio response');
+      const uri = `${FileSystem.cacheDirectory}ezra-custom-voice-${Date.now()}.mp3`;
+      await FileSystem.writeAsStringAsync(uri, audioData.audioBase64, { encoding: FileSystem.EncodingType.Base64 });
+      const player = createAudioPlayer({ uri });
+      customVoicePlayerRef.current = player;
+      player.addListener('playbackStatusUpdate', status => {
+        if (status.didJustFinish) {
+          try { player.remove(); } catch {}
+          customVoicePlayerRef.current = null;
+          FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
+          finishVoiceCaptureAfterPlayback();
+          setSpeakingMessageId(current => current === messageId ? null : current);
+          resumeBackgroundWake();
+        }
+      });
+      player.play();
+      return;
+    } catch (error) {
+      console.warn('EZRA custom voice unavailable; using built-in neural voice engines:', error);
+      // Continue to Supertonic / Audar / Habibi instead of robotic device TTS.
+    }
     const speechLanguage = DEFAULT_EZRA_VOICE.automaticOutputLanguage
       ? detectEzraSpeechLanguage(text, responseLanguage)
       : responseLanguage;
