@@ -1959,7 +1959,7 @@ export default function App() {
   }, [appIsActive, sending, speakingMessageId, isListening, voiceHome, autoListen, backgroundWakeEnabled]);
 
   const handleMemorySaveCommand = async (commandText: string, voiceReply: boolean) => {
-    const savePrefix = /^(?:يا\s*(?:إزرا|ازرا|ezra)[\s،,:-]*)?(?:تذكر(?:ي)?|احفظ(?:ي)?|لا\s*تنس(?:ى|ي)|سجل(?:ي)?)(?:\s*(?:أن|ان|هذا|هذي|لي))?\s*/i;
+    const savePrefix = /^(?:يا\s*(?:إزرا|ازرا|ezra)[\s،,:-]*)?(?:تذكر(?:ي)?|احفظ(?:ي)?|احفظ(?:وا)?\s*لي|لا\s*تنس(?:ى|ي)|سجل(?:ي)?)(?:\s*(?:أن|ان|هذا|هذي|هالشي|هالشيء|الشي|الشيء|لي|بذاكرتك|في\s*ذاكرتك|بالذاكرة))?\s*/i;
     if (!savePrefix.test(commandText.trim())) return false;
     const memoryContent = commandText.trim().replace(savePrefix, '').trim();
     if (memoryContent.length < 4) return false;
@@ -1973,14 +1973,14 @@ export default function App() {
         owner_id: session!.user.id,
         content: memoryContent,
         category: 'general',
-        approval_status: 'pending',
+        approval_status: 'approved',
       }).select('id, content, category, approval_status, created_at').single();
       if (error || !data) {
-        console.warn('Could not create EZRA memory suggestion:', error);
-        reply = 'حاولت أسجلها، لكن ما قدرت أحفظ اقتراح الذاكرة الآن. جربي مرة ثانية.';
+        console.warn('Could not save EZRA memory:', error);
+        reply = 'حاولت أحفظها بذاكرتي، لكن صار خطأ بالحفظ. جربي مرة ثانية.';
       } else {
         setMemories(previous => [data as MemoryItem, ...previous]);
-        reply = 'أكيد، سجلتها كاقتراح في مركز الذاكرة. وافقي عليها من هناك حتى أستخدمها في محادثاتنا القادمة.';
+        reply = 'تم! حفظتها بذاكرتي، ورح أستخدمها لما تكون مفيدة بحكيّنا القادم. ❤️';
       }
     } catch (error) {
       console.warn('EZRA memory save failed:', error);
