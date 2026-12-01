@@ -2382,7 +2382,7 @@ export default function App() {
       return true;
     }
 
-    const appMatch = normalized.match(/(?:افتح|شغل|ابدأ|open|launch)\s+(?:تطبيق\s+)?([\p{L}0-9 ._-]{2,40})$/iu);
+    const appMatch = normalized.match(/(?:افتح|شغل|ابدأ|ادخل|دخول|روح(?:\s+على)?|اذهب(?:\s+الى)?|انتقل(?:\s+الى)?|توجه(?:\s+الى)?|open|launch|enter|go\s+to)\s+(?:تطبيق\s+)?([\p{L}0-9 ._-]{1,40})$/iu);
     if (appMatch) {
       const requestedApp = appMatch[1].trim();
       const aliases: Record<string, string> = {
@@ -2390,7 +2390,7 @@ export default function App() {
         'انستغرام': 'Instagram', 'انستجرام': 'Instagram', 'انستا': 'Instagram', 'فيسبوك': 'Facebook',
         'ماسنجر': 'Messenger', 'تيك توك': 'TikTok', 'تيليجرام': 'Telegram', 'تلغرام': 'Telegram', 'تيليغرام': 'Telegram',
         'خرائط': 'Maps', 'الخرائط': 'Maps', 'الكاميرا': 'Camera',
-        'الساعة': 'Clock', 'الاعدادات': 'Settings', 'جيميل': 'Gmail',
+        'الساعة': 'Clock', 'الاعدادات': 'Settings', 'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'ايميل': 'Gmail', 'البريد الالكتروني': 'Gmail',
         'البريد': 'Gmail', 'الهاتف': 'Phone', 'المكالمات': 'Phone',
         'الرسائل': 'Messages', 'جهات الاتصال': 'Contacts', 'الاسماء': 'Contacts',
         'التقويم': 'Calendar', 'الروزنامة': 'Calendar', 'الملفات': 'Files',
