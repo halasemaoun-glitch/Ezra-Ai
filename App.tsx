@@ -44,7 +44,7 @@ import { DENTAL_REFERENCE_LIBRARY } from './src/study/studyLibrary';
 import { retrieveDentalReferences } from './src/study/dentalKnowledge';
 import { retrieveDentalClinicalCases } from './src/study/dentalKnowledge';
 import { DENTAL_CLINICAL_CASES } from './src/study/clinicalCases';
-import { supabase } from './src/lib/supabase';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './src/lib/supabase';
 import { DEFAULT_EZRA_VOICE, detectEzraSpeechLanguage } from './src/voice/voiceProfile';
 import EzraSupertonic3, { type SupertonicModelStatus } from './modules/ezra-supertonic3';
 import { diacritizeArabicLocally } from './src/text/ichkil';
@@ -3773,9 +3773,9 @@ export default function App() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error('Session expired');
-      const response = await fetch(`${supabase.supabaseUrl}/functions/v1/ezra-voice`, {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/ezra-voice`, {
         method: 'POST',
-        headers: { apikey: supabase.supabaseKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
       });
       if (!response.ok) {
