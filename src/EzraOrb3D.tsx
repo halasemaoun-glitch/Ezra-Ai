@@ -84,6 +84,9 @@ void main() {
   // The user's voice briefly brightens the wave fronts, creating a visible pulse that follows microphone energy.
   float voicePulse = exp(-pow((radial - (0.91 + uEnergy * 0.11)) * 68.0, 2.0)) * uEnergy;
   background += uAccentColor * voicePulse * 0.10;
+  // The user's voice briefly brightens the wave fronts, creating a visible pulse that follows microphone energy.
+  float voicePulse = exp(-pow((radial - (0.91 + uEnergy * 0.11)) * 68.0, 2.0)) * uEnergy;
+  background += uAccentColor * voicePulse * 0.10;
 
   // Fourteen orbiting sparks use offset elliptical paths, subtle trails and individual twinkles.
   for (int i = 0; i < 14; i++) {
