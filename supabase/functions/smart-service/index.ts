@@ -52,7 +52,7 @@ async function extractAutomaticMemory(userText: string): Promise<{ content: stri
     const data = await response.json();
     const raw = data?.choices?.[0]?.message?.content;
     if (typeof raw !== "string") return null;
-    const parsed = JSON.parse(raw.replace(/^\`\`\`(?:json)?/i, "").replace(/\`\`\`$/i, "").trim());
+    const parsed = JSON.parse(raw.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim());
     return sanitizeMemoryCandidate(parsed?.memory);
   } catch (error) { console.warn("Automatic memory extraction skipped:", error); return null; }
 }
