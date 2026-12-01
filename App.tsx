@@ -448,6 +448,7 @@ export default function App() {
   const audarInitPromiseRef = useRef<Promise<boolean> | null>(null);
   const activeSpokenTextRef = useRef('');
   const customVoicePlayerRef = useRef<any>(null);
+  const customVoiceFileRef = useRef<string | null>(null);
   const habibiAutoInitStartedRef = useRef(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speechRate, setSpeechRate] = useState(DEFAULT_EZRA_VOICE.rate);
@@ -3564,7 +3565,6 @@ export default function App() {
       setHabibiEngineReady(false);
       AsyncStorage.removeItem('ezra:habibiEnabled').catch(() => {});
       EzraHabibiTts?.shutdown().catch(() => {});
-      const fallbackArabicVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
       reportVoiceUnavailable(messageId);;
     }
   };
@@ -3709,7 +3709,6 @@ export default function App() {
       supertonicReadyRef.current = false;
       setSupertonicReady(false);
       if (pending && activeSpokenTextRef.current === pending.text) {
-        const fallbackVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
         reportVoiceUnavailable(pending.messageId);;
       } else {
         setSpeakingMessageId(null);
@@ -3743,6 +3742,8 @@ export default function App() {
       Speech.stop();
       try { customVoicePlayerRef.current?.pause(); customVoicePlayerRef.current?.remove(); } catch {}
       customVoicePlayerRef.current = null;
+      if (customVoiceFileRef.current) FileSystem.deleteAsync(customVoiceFileRef.current, { idempotent: true }).catch(() => {});
+      customVoiceFileRef.current = null;
       activeSupertonicSpeechRef.current = null;
       activeSpokenTextRef.current = '';
       finishVoiceCaptureAfterPlayback();
@@ -3757,6 +3758,8 @@ export default function App() {
     Speech.stop();
     try { customVoicePlayerRef.current?.pause(); customVoicePlayerRef.current?.remove(); } catch {}
     customVoicePlayerRef.current = null;
+    if (customVoiceFileRef.current) FileSystem.deleteAsync(customVoiceFileRef.current, { idempotent: true }).catch(() => {});
+    customVoiceFileRef.current = null;
     await EzraHabibiTts?.stopAudio().catch(() => {});
     await EzraAudarTts?.stopAudio().catch(() => {});
     await EzraSupertonic3?.stopAudio().catch(() => {});
@@ -3783,12 +3786,18 @@ export default function App() {
       if (typeof audioData?.audioBase64 !== 'string') throw new Error('Invalid audio response');
       const uri = `${FileSystem.cacheDirectory}ezra-custom-voice-${Date.now()}.mp3`;
       await FileSystem.writeAsStringAsync(uri, audioData.audioBase64, { encoding: FileSystem.EncodingType.Base64 });
+      if (activeSpokenTextRef.current !== text) {
+        FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
+        return;
+      }
       const player = createAudioPlayer({ uri });
       customVoicePlayerRef.current = player;
+      customVoiceFileRef.current = uri;
       player.addListener('playbackStatusUpdate', status => {
         if (status.didJustFinish) {
           try { player.remove(); } catch {}
           customVoicePlayerRef.current = null;
+          customVoiceFileRef.current = null;
           FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
           finishVoiceCaptureAfterPlayback();
           setSpeakingMessageId(current => current === messageId ? null : current);
@@ -3798,6 +3807,7 @@ export default function App() {
       player.play();
       return;
     } catch (error) {
+      if (activeSpokenTextRef.current !== text) return;
       console.warn('EZRA custom voice unavailable; using built-in neural voice engines:', error);
       // Continue to Supertonic / Audar / Habibi instead of robotic device TTS.
     }
