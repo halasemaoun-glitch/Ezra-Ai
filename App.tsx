@@ -3293,6 +3293,7 @@ export default function App() {
         voiceStartInFlightRef.current = false;
         autoListenRef.current = false;
         setAutoListen(false);
+        resumeBackgroundWake();
         Alert.alert('إذن الميكروفون', 'اسمح لـ EZRA باستخدام الميكروفون والتعرّف على الكلام لتفعيل المحادثة التلقائية.');
         return;
       }
@@ -3310,6 +3311,9 @@ export default function App() {
     } catch (error) {
       voiceStartInFlightRef.current = false;
       setIsListening(false);
+      // If manual voice startup fails after pausing the wake-word foreground service,
+      // restore background wake so the user is not left without either listening mode.
+      resumeBackgroundWake();
       if (autoListenRef.current && appIsActiveRef.current && voiceHome && voiceRetryCountRef.current < 5) {
         voiceRetryCountRef.current += 1;
         setVoiceRetryMessage('تعذّر بدء الاستماع، سأحاول مجددًا…');
