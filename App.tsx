@@ -4424,7 +4424,7 @@ export default function App() {
                           { target: 'wifi', label: 'Wi-Fi' }, { target: 'internet', label: 'الإنترنت' },
                           { target: 'bluetooth', label: 'Bluetooth' }, { target: 'sound', label: 'الصوت' },
                           { target: 'display', label: 'الشاشة' }, { target: 'location', label: 'الموقع' },
-                          { target: 'battery', label: 'البطارية' }, { target: 'storage', label: 'التخزين' },
+                          { target: 'battery', label: 'البطارية' }, { target: 'battery_optimization', label: 'تشغيل EZRA بالخلفية' }, { target: 'storage', label: 'التخزين' },
                           { target: 'date', label: 'التاريخ والوقت' }, { target: 'privacy', label: 'الخصوصية' },
                           { target: 'security', label: 'الأمان' }, { target: 'language', label: 'اللغة' },
                           { target: 'defaults', label: 'التطبيقات الافتراضية' }, { target: 'app_permissions', label: 'أذونات EZRA' },
