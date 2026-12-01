@@ -20,6 +20,8 @@ Deno.test("English mode stays in English unless the user requests otherwise", ()
 Deno.test("persona remains warm, witty, respectful, and non-dependent", () => {
   const prompt = buildEzraSystemPrompt(base);
   assertStringIncludes(prompt, "gentle teasing and clever humor");
+  assertStringIncludes(prompt, "more proactively in relaxed chats");
+  assertStringIncludes(prompt, "Keep jokes varied, brief, and context-aware");
   assertStringIncludes(prompt, "Never become possessive, controlling, guilt-inducing");
   assertStringIncludes(prompt, "You may disagree respectfully");
 });
