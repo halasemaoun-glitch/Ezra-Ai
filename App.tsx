@@ -3565,28 +3565,7 @@ export default function App() {
       AsyncStorage.removeItem('ezra:habibiEnabled').catch(() => {});
       EzraHabibiTts?.shutdown().catch(() => {});
       const fallbackArabicVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
-      Speech.speak(text, {
-        language: 'ar',
-        ...(fallbackArabicVoice ? { voice: fallbackArabicVoice.identifier } : {}),
-        rate: speechRate,
-        pitch: speechPitch,
-        volume: 1,
-        onDone: () => {
-          finishVoiceCaptureAfterPlayback();
-          setSpeakingMessageId(current => current === messageId ? null : current);
-          resumeBackgroundWake();
-        },
-        onStopped: () => {
-          finishVoiceCaptureAfterPlayback();
-          setSpeakingMessageId(current => current === messageId ? null : current);
-          resumeBackgroundWake();
-        },
-        onError: () => {
-          finishVoiceCaptureAfterPlayback();
-          setSpeakingMessageId(current => current === messageId ? null : current);
-          resumeBackgroundWake();
-        },
-      });
+      reportVoiceUnavailable(messageId);;
     }
   };
 
@@ -3706,15 +3685,7 @@ export default function App() {
       supertonicReadyRef.current = false;
       setSupertonicReady(false);
       console.warn('Supertonic chunk playback failed; falling back to Android TTS:', error);
-      Speech.speak(active.text, {
-        language: active.language,
-        rate: speechRate,
-        pitch: speechPitch,
-        volume: 1,
-        onDone: () => { finishVoiceCaptureAfterPlayback(); setSpeakingMessageId(current => current === active.messageId ? null : current); resumeBackgroundWake(); },
-        onStopped: () => { finishVoiceCaptureAfterPlayback(); setSpeakingMessageId(current => current === active.messageId ? null : current); resumeBackgroundWake(); },
-        onError: () => { finishVoiceCaptureAfterPlayback(); setSpeakingMessageId(current => current === active.messageId ? null : current); resumeBackgroundWake(); },
-      });
+      reportVoiceUnavailable(active.messageId);;
     }
   };
 
@@ -3739,28 +3710,7 @@ export default function App() {
       setSupertonicReady(false);
       if (pending && activeSpokenTextRef.current === pending.text) {
         const fallbackVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
-        Speech.speak(pending.text, {
-          language: 'ar',
-          ...(fallbackVoice ? { voice: fallbackVoice.identifier } : {}),
-          rate: speechRate,
-          pitch: speechPitch,
-          volume: 1,
-          onDone: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onStopped: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onError: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-        });
+        reportVoiceUnavailable(pending.messageId);;
       } else {
         setSpeakingMessageId(null);
       }
@@ -3779,6 +3729,13 @@ export default function App() {
     } catch {
       Alert.alert('تعذّر النسخ', 'حاول مرة أخرى.');
     }
+  };
+
+  const reportVoiceUnavailable = (messageId: string) => {
+    Alert.alert('الصوت غير متاح حاليًا', 'تعذّر تشغيل صوت إزرا. جرّبي مرة أخرى بعد قليل. لم نستخدم صوت الجهاز الآلي.');
+    finishVoiceCaptureAfterPlayback();
+    setSpeakingMessageId(current => current === messageId ? null : current);
+    resumeBackgroundWake();
   };
 
   const speak = async (text: string, messageId: string) => {
@@ -3914,28 +3871,7 @@ export default function App() {
       .sort((a, b) => Number(b.quality === 'Enhanced') - Number(a.quality === 'Enhanced'))[0];
     const selectedVoiceForLanguage = speechLanguage === 'en' ? selectedEnglishTtsVoice : selectedTtsVoice;
     const preferredVoice = ttsVoices.find(voice => voice.identifier === selectedVoiceForLanguage && voice.language.toLowerCase().startsWith(speechLanguage)) || matchingVoice;
-    Speech.speak(speechText, {
-      language: speechLanguage,
-      ...(preferredVoice ? { voice: preferredVoice.identifier } : {}),
-      rate: speechRate,
-      pitch: speechPitch,
-      volume: 1.0,
-      onDone: () => {
-        finishVoiceCaptureAfterPlayback();
-        setSpeakingMessageId(current => current === messageId ? null : current);
-        resumeBackgroundWake();
-      },
-      onStopped: () => {
-        finishVoiceCaptureAfterPlayback();
-        setSpeakingMessageId(current => current === messageId ? null : current);
-        resumeBackgroundWake();
-      },
-      onError: () => {
-        finishVoiceCaptureAfterPlayback();
-        setSpeakingMessageId(current => current === messageId ? null : current);
-        resumeBackgroundWake();
-      },
-    });
+    reportVoiceUnavailable(messageId);;
   };
 
   useEffect(() => {
@@ -3954,28 +3890,7 @@ export default function App() {
       EzraAudarTts.shutdown().catch(() => {});
       if (pending) {
         const fallbackArabicVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
-        Speech.speak(pending.text, {
-          language: 'ar',
-          ...(fallbackArabicVoice ? { voice: fallbackArabicVoice.identifier } : {}),
-          rate: speechRate,
-          pitch: speechPitch,
-          volume: 1,
-          onDone: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onStopped: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onError: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-        });
+        reportVoiceUnavailable(pending.messageId);;
       }
     });
     return () => { finished.remove(); failed.remove(); };
@@ -4002,28 +3917,7 @@ export default function App() {
       EzraHabibiTts?.shutdown().catch(() => {});
       if (pending) {
         const fallbackArabicVoice = ttsVoices.find(voice => voice.identifier === selectedTtsVoice && voice.language.toLowerCase().startsWith('ar'));
-        Speech.speak(pending.text, {
-          language: 'ar',
-          ...(fallbackArabicVoice ? { voice: fallbackArabicVoice.identifier } : {}),
-          rate: speechRate,
-          pitch: speechPitch,
-          volume: 1,
-          onDone: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onStopped: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-          onError: () => {
-            finishVoiceCaptureAfterPlayback();
-            setSpeakingMessageId(current => current === pending.messageId ? null : current);
-            resumeBackgroundWake();
-          },
-        });
+        reportVoiceUnavailable(pending.messageId);;
       } else {
         setSpeakingMessageId(null);
         resumeBackgroundWake();
