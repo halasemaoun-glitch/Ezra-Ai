@@ -3,6 +3,7 @@ import { buildEzraSystemPrompt } from "./persona.ts";
 export type GeminiRequestOptions = {
   input: string;
   imageDataUrl: string;
+  imageDataUrls?: string[];
   voiceMode: boolean;
   responseLanguage: "ar" | "en";
   approvedMemories: string[];
@@ -16,8 +17,9 @@ export type GeminiGeneratePayload = {
 
 export function buildGeminiPayload(options: GeminiRequestOptions): GeminiGeneratePayload {
   const parts: GeminiGeneratePayload["contents"][number]["parts"] = [{ text: options.input }];
-  if (options.imageDataUrl) {
-    const match = options.imageDataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+  const imageInputs = options.imageDataUrl ? [options.imageDataUrl] : (options.imageDataUrls ?? []);
+  for (const imageDataUrl of imageInputs) {
+    const match = imageDataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
     if (match) parts.push({ inlineData: { mimeType: match[1].toLowerCase(), data: match[2] } });
   }
   return {
