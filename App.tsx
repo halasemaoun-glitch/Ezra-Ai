@@ -3438,8 +3438,8 @@ export default function App() {
         Alert.alert('الفيديو طويل جدًا', 'اختاري فيديو لا يتجاوز 3 دقائق.');
         return;
       }
-      if ((asset.fileSize ?? 0) > 80 * 1024 * 1024) {
-        Alert.alert('الفيديو كبير جدًا', 'اختاري فيديو أصغر من 80 ميغابايت.');
+      if ((asset.fileSize ?? 0) > 50 * 1024 * 1024) {
+        Alert.alert('الفيديو كبير جدًا', 'اختاري فيديو أصغر من 50 ميغابايت.');
         return;
       }
       setAttachmentImportName(asset.fileName || 'فيديو');
