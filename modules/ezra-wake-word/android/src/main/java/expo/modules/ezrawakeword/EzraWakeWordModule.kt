@@ -310,6 +310,7 @@ class EzraWakeWordModule : Module() {
         "display" -> Settings.ACTION_DISPLAY_SETTINGS
         "location" -> Settings.ACTION_LOCATION_SOURCE_SETTINGS
         "battery" -> Settings.ACTION_BATTERY_SAVER_SETTINGS
+        "battery_optimization" -> if (Build.VERSION.SDK_INT >= 23) Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS else Settings.ACTION_SETTINGS
         "apps" -> Settings.ACTION_APPLICATION_SETTINGS
         "notifications" -> Settings.ACTION_APP_NOTIFICATION_SETTINGS
         "accessibility" -> Settings.ACTION_ACCESSIBILITY_SETTINGS
