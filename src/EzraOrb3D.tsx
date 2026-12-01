@@ -67,7 +67,7 @@ void main() {
   float ringOne = exp(-pow(ringPhase * 48.0, 2.0));
   float ringTwo = exp(-pow((radial - 0.935 - ringTravel * 0.72 * sin(uTime * 1.55 + 1.2)) * 42.0, 2.0));
   float ringThree = exp(-pow((radial - 0.975 - ringTravel * 0.48 * sin(uTime * 1.25 + 2.1)) * 36.0, 2.0));
-  float ringStrength = (0.018 + stateActivity * 0.112) * (0.72 + 0.28 * sin(uTime * (uMode > 2.5 ? 5.4 : 2.2)));
+  float ringStrength = (0.018 + stateActivity * 0.112 + uEnergy * 0.075) * (0.72 + 0.28 * sin(uTime * (uMode > 2.5 ? 5.4 : 2.2)));
   background += uAccentColor * (ringOne * ringStrength + ringTwo * ringStrength * 0.72 + ringThree * ringStrength * 0.48);
 
   // Two travelling wave fronts create a gentle outward energy ripple.
@@ -79,8 +79,11 @@ void main() {
   float waveFadeB = 1.0 - wavePhaseB;
   float waveA = exp(-pow((radial - waveRadiusA) * 105.0, 2.0)) * waveFadeA;
   float waveB = exp(-pow((radial - waveRadiusB) * 105.0, 2.0)) * waveFadeB;
-  float waveStrength = 0.025 + stateActivity * 0.055;
+  float waveStrength = 0.025 + stateActivity * 0.055 + uEnergy * 0.085;
   background += uGlowColor * (waveA + waveB) * waveStrength;
+  // The user's voice briefly brightens the wave fronts, creating a visible pulse that follows microphone energy.
+  float voicePulse = exp(-pow((radial - (0.91 + uEnergy * 0.11)) * 68.0, 2.0)) * uEnergy;
+  background += uAccentColor * voicePulse * 0.10;
 
   // Fourteen orbiting sparks use offset elliptical paths, subtle trails and individual twinkles.
   for (int i = 0; i < 14; i++) {
