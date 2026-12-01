@@ -2,7 +2,7 @@
   "expo": {
     "name": "EZRA",
     "slug": "ezra-ai",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "ezra",
@@ -19,7 +19,7 @@
         "backgroundColor": "#101014"
       },
       "package": "com.halasemaoun.ezra",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": [
         "RECORD_AUDIO",
         "MODIFY_AUDIO_SETTINGS"
