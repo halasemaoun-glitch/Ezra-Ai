@@ -112,12 +112,12 @@ void main() {
   vec3 rayOrigin = vec3(0.0, 0.0, 2.75);
   vec3 rayDirection = normalize(vec3(p * 1.02, -2.45));
   float breathRate = uMode > 2.5 ? 2.7 : uMode > 1.5 ? 1.05 : uMode > 0.5 ? 1.65 : 1.15;
-  float breath = sin(uTime * breathRate) * (0.018 + stateActivity * 0.012);
+  float breath = sin(uTime * breathRate) * (0.024 + stateActivity * 0.016);
   float silhouetteAngle = atan(p.y, p.x);
-  float liquidContour = sin(silhouetteAngle * 2.0 + uTime * 1.35) * 0.020
-    + sin(silhouetteAngle * 3.0 - uTime * 0.92 + 1.1) * 0.012
-    + sin(silhouetteAngle * 5.0 + uTime * 0.68) * 0.006;
-  float radius = 0.91 + breath + liquidContour + uEnergy * 0.014;
+  float liquidContour = sin(silhouetteAngle * 2.0 + uTime * 1.35) * 0.032
+    + sin(silhouetteAngle * 3.0 - uTime * 0.92 + 1.1) * 0.018
+    + sin(silhouetteAngle * 5.0 + uTime * 0.68) * 0.009;
+  float radius = 0.91 + breath + liquidContour + uEnergy * 0.020;
   float b = dot(rayOrigin, rayDirection);
   float c = dot(rayOrigin, rayOrigin) - radius * radius;
   float discriminant = b * b - c;
