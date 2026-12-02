@@ -3959,7 +3959,8 @@ function AppContent() {
                       <Text style={{ color: '#858B98', fontSize: 11, textAlign: 'center' }}>EZRA AI · إعداداتك وقدراتك في مكان واحد</Text>
                     </View>
                   </View>
-                ) : settingsSection === 'الصديق الشخصي وشخصية EZRA' ? (
+                ) : settingsSection === 'الصديق الشخصي وشخصية EZRA' ? (                  <>
+
                   <SettingsSectionIllustration title="شخصية EZRA" subtitle="رفيقك، بطريقتك أنتِ" symbol="✧" color="#D8A6FF" tint="#2B2038" />
 
                   <View style={{ gap: 16, paddingBottom: 22 }}>
@@ -4017,7 +4018,9 @@ function AppContent() {
                     <TouchableOpacity onPress={saveCompanionProfile} disabled={!companionProfileLoaded || companionSyncStatus === 'syncing'} style={{ borderRadius: 15, paddingVertical: 14, alignItems: 'center', backgroundColor: '#754765', borderWidth: 1, borderColor: '#C58DBB', opacity: !companionProfileLoaded || companionSyncStatus === 'syncing' ? 0.65 : 1 }}><Text style={{ color: '#FFF0F8', fontSize: 14, fontWeight: '800' }}>{companionSyncStatus === 'syncing' ? 'جارٍ الحفظ والمزامنة…' : 'حفظ ومزامنة تفضيلات الرفيق'}</Text></TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تُضاف تفضيلاتك إلى سياق المحادثات، وتُحفظ في مساحة خاصة بحسابك لا يستطيع المستخدمون الآخرون قراءتها. لا تكتبي كلمات مرور أو معلومات شديدة الحساسية هنا.</Text>
                   </View>
-                ) : settingsSection === 'الذاكرة' ? (
+                  </>
+                ) : settingsSection === 'الذاكرة' ? (                  <>
+
                   <SettingsSectionIllustration title="ذاكرة آمنة" subtitle="أنتِ تقررين ما يتذكره EZRA" symbol="◉" color="#8FC7FF" tint="#1D2B3C" />
 
                   <View style={{ gap: 15, paddingBottom: 22 }}>
@@ -4081,7 +4084,9 @@ function AppContent() {
                     </TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة: لا تحفظي كلمات المرور أو البيانات البنكية أو المعلومات شديدة الحساسية. احذفي أي ذكرى لم تعودي تريدين الاحتفاظ بها.</Text>
                   </View>
-                ) : settingsSection === 'الملفات وقاعدة المعرفة' ? (
+                  </>
+                ) : settingsSection === 'الملفات وقاعدة المعرفة' ? (                  <>
+
                   <SettingsSectionIllustration title="مكتبة المعرفة" subtitle="ملفاتك ومعلوماتك في مساحة واحدة" symbol="▤" color="#F2C17B" tint="#382B1D" />
 
                   <View style={{ gap: 15, paddingBottom: 22 }}>
@@ -4187,7 +4192,9 @@ function AppContent() {
                     </View>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تنبيه خصوصية: عند طرح سؤال، قد يرسل EZRA مقتطفات محدودة من ملفات المكتبة إلى مزوّد الذكاء الاصطناعي لمحاولة العثور على الإجابة، حتى إذا اختلفت صياغة السؤال عن كلمات الملف. لا تضف كلمات مرور أو بيانات شديدة الحساسية.</Text>
                   </View>
-                ) : settingsSection === 'التحكم بالهاتف' ? (
+                  </>
+                ) : settingsSection === 'التحكم بالهاتف' ? (                  <>
+
                   <SettingsSectionIllustration title="مركز الجهاز" subtitle="أذونات واضحة وتحكم بموافقتك" symbol="▣" color="#75DCCB" tint="#1B3532" />
 
                   <View style={{ gap: 15, paddingBottom: 24 }}>
@@ -4355,6 +4362,7 @@ function AppContent() {
                     {Platform.OS !== 'android' ? <Text style={{ color: '#E5B7C8', fontSize: 11, textAlign: 'right' }}>أدوات التحكم هذه مخصصة لنظام Android. ستظل إعدادات التطبيق الأخرى متاحة.</Text> : null}
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة خصوصية: لا يطلب EZRA صلاحية CALL_PHONE أو SEND_SMS؛ الاتصال والرسائل يحتاجان مراجعتك داخل تطبيق الهاتف أو الرسائل. بعض اختصارات النظام قد تختلف حسب إصدار Android والشركة المصنّعة.</Text>
                   </View>
+                  </>
                 ) : settingsSection === 'بحث الإنترنت' ? (
                   <WebSearchHub />
                 ) : settingsSection === 'خدمات Google' ? (
@@ -4367,14 +4375,17 @@ function AppContent() {
                   <PhoneServicesHub />
                 ) : settingsSection === 'المنظم اليومي والمهام' ? (
                   <DailyPlanner />
-                ) : settingsSection === 'الميزات الشخصية' ? (
+                ) : settingsSection === 'الميزات الشخصية' ? (                  <>
+
                   <SettingsSectionIllustration title="مساحتك الشخصية" subtitle="عافية وعادات واهتمامات تتطور معك" symbol="♡" color="#F28AB8" tint="#3A2030" />
 
                   <PersonalFeaturesHub
                     onSpeak={(text, id) => { void speak(text, id); }}
                     onAskEzra={prompt => { setMessage(prompt); setSettingsVisible(false); setSettingsSection(null); setVoiceHome(false); }}
                   />
-                ) : settingsSection === 'الذكاء الاصطناعي والنموذج' ? (
+                  </>
+                ) : settingsSection === 'الذكاء الاصطناعي والنموذج' ? (                  <>
+
                   <SettingsSectionIllustration title="عقل EZRA" subtitle="اختاري المزود والنموذج وأسلوب الرد" symbol="✦" color="#F2D36F" tint="#38331D" />
 
                   <View style={{ gap: 16, paddingBottom: 24 }}>
@@ -4443,6 +4454,7 @@ function AppContent() {
                     </TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تُحفظ اختيارات المزود والنموذج محلياً. حدود الاستخدام المجاني تحددها Google أو Groq وتتغير؛ إذا انتهت الحصة فلن يرفع EZRA الخطة أو يفعّل الفوترة تلقائياً.</Text>
                   </View>
+                  </>
                 ) : settingsSection !== 'voice' ? (
                   <View style={{ flex: 1, minHeight: 250, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
                     <Text style={{ color: '#D58AB8', fontSize: 36 }}>✧</Text>
