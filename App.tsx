@@ -318,6 +318,28 @@ function inspectHabibiReferenceWav(bytes: Uint8Array): { durationSeconds: number
   return { durationSeconds: dataBytes / (sampleRate * bytesPerFrame), sampleRate, channels, bitsPerSample, format };
 }
 
+
+function SettingsSectionIllustration({ title, subtitle, symbol, color, tint }: {
+  title: string; subtitle: string; symbol: string; color: string; tint: string;
+}) {
+  return (
+    <View style={{ minHeight: 116, padding: 15, borderRadius: 20, backgroundColor: '#111218', borderWidth: 1, borderColor: color + '66', flexDirection: 'row-reverse', alignItems: 'center', gap: 14, overflow: 'hidden' }}>
+      <View style={{ width: 82, height: 82, borderRadius: 28, backgroundColor: tint, borderWidth: 1, borderColor: color + '88', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 58, height: 58, borderRadius: 22, backgroundColor: color + '20', borderWidth: 1, borderColor: color + '66', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color, fontSize: 34, fontWeight: '900' }}>{symbol}</Text>
+        </View>
+        <View style={{ position: 'absolute', width: 9, height: 9, borderRadius: 5, backgroundColor: color, top: 7, right: 9 }} />
+        <View style={{ position: 'absolute', width: 6, height: 6, borderRadius: 4, backgroundColor: color + '99', bottom: 10, left: 8 }} />
+      </View>
+      <View style={{ flex: 1, gap: 5 }}>
+        <Text style={{ color, fontSize: 9, fontWeight: '800', letterSpacing: 1.2, textAlign: 'right' }}>EZRA · PERSONAL SPACE</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>{title}</Text>
+        <Text style={{ color: '#A5A8B2', fontSize: 11, lineHeight: 17, textAlign: 'right' }}>{subtitle}</Text>
+      </View>
+    </View>
+  );
+}
+
 function AppContent() {
   const [message, setMessage] = useState('');
   const [composerInputHeight, setComposerInputHeight] = useState(44);
@@ -3938,6 +3960,8 @@ function AppContent() {
                     </View>
                   </View>
                 ) : settingsSection === 'الصديق الشخصي وشخصية EZRA' ? (
+                  <SettingsSectionIllustration title="شخصية EZRA" subtitle="رفيقك، بطريقتك أنتِ" symbol="✧" color="#D8A6FF" tint="#2B2038" />
+
                   <View style={{ gap: 16, paddingBottom: 22 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 6 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 17, fontWeight: '800', textAlign: 'right' }}>شخصية EZRA تبدأ من هنا</Text>
@@ -3994,6 +4018,8 @@ function AppContent() {
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تُضاف تفضيلاتك إلى سياق المحادثات، وتُحفظ في مساحة خاصة بحسابك لا يستطيع المستخدمون الآخرون قراءتها. لا تكتبي كلمات مرور أو معلومات شديدة الحساسية هنا.</Text>
                   </View>
                 ) : settingsSection === 'الذاكرة' ? (
+                  <SettingsSectionIllustration title="ذاكرة آمنة" subtitle="أنتِ تقررين ما يتذكره EZRA" symbol="◉" color="#8FC7FF" tint="#1D2B3C" />
+
                   <View style={{ gap: 15, paddingBottom: 22 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>ذاكرة EZRA تحت سيطرتك</Text>
@@ -4056,6 +4082,8 @@ function AppContent() {
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة: لا تحفظي كلمات المرور أو البيانات البنكية أو المعلومات شديدة الحساسية. احذفي أي ذكرى لم تعودي تريدين الاحتفاظ بها.</Text>
                   </View>
                 ) : settingsSection === 'الملفات وقاعدة المعرفة' ? (
+                  <SettingsSectionIllustration title="مكتبة المعرفة" subtitle="ملفاتك ومعلوماتك في مساحة واحدة" symbol="▤" color="#F2C17B" tint="#382B1D" />
+
                   <View style={{ gap: 15, paddingBottom: 22 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>مكتبة معرفة EZRA</Text>
@@ -4160,6 +4188,8 @@ function AppContent() {
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تنبيه خصوصية: عند طرح سؤال، قد يرسل EZRA مقتطفات محدودة من ملفات المكتبة إلى مزوّد الذكاء الاصطناعي لمحاولة العثور على الإجابة، حتى إذا اختلفت صياغة السؤال عن كلمات الملف. لا تضف كلمات مرور أو بيانات شديدة الحساسية.</Text>
                   </View>
                 ) : settingsSection === 'التحكم بالهاتف' ? (
+                  <SettingsSectionIllustration title="مركز الجهاز" subtitle="أذونات واضحة وتحكم بموافقتك" symbol="▣" color="#75DCCB" tint="#1B3532" />
+
                   <View style={{ gap: 15, paddingBottom: 24 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>مركز التحكم بالهاتف</Text>
@@ -4338,11 +4368,15 @@ function AppContent() {
                 ) : settingsSection === 'المنظم اليومي والمهام' ? (
                   <DailyPlanner />
                 ) : settingsSection === 'الميزات الشخصية' ? (
+                  <SettingsSectionIllustration title="مساحتك الشخصية" subtitle="عافية وعادات واهتمامات تتطور معك" symbol="♡" color="#F28AB8" tint="#3A2030" />
+
                   <PersonalFeaturesHub
                     onSpeak={(text, id) => { void speak(text, id); }}
                     onAskEzra={prompt => { setMessage(prompt); setSettingsVisible(false); setSettingsSection(null); setVoiceHome(false); }}
                   />
                 ) : settingsSection === 'الذكاء الاصطناعي والنموذج' ? (
+                  <SettingsSectionIllustration title="عقل EZRA" subtitle="اختاري المزود والنموذج وأسلوب الرد" symbol="✦" color="#F2D36F" tint="#38331D" />
+
                   <View style={{ gap: 16, paddingBottom: 24 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>خصصي طريقة استجابة EZRA</Text>
@@ -4420,6 +4454,7 @@ function AppContent() {
                   </View>
                 ) : (
                   <>
+                <SettingsSectionIllustration title="الصوت والاستماع" subtitle="صوت EZRA وطريقة تفاعله معك" symbol="♫" color="#FF9CCB" tint="#3A2030" />
                 <View style={[styles.settingRow, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
                   <View style={styles.settingCopy}>
                     <Text style={styles.settingTitle}>لغة EZRA</Text>
