@@ -1,0 +1,49 @@
+name: EZRA Branch Validation
+
+on:
+  push:
+    branches:
+      - ezra/settings-illustrated-features
+    paths:
+      - 'App.tsx'
+      - 'app/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.github/workflows/ezra-validation.yml'
+  pull_request:
+    branches:
+      - ezra/android-audio-output-repair
+    paths:
+      - 'App.tsx'
+      - 'app/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.github/workflows/ezra-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: TypeScript validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout EZRA
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check TypeScript
+        run: npm run typecheck
