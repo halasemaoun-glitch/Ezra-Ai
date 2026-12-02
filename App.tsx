@@ -2389,22 +2389,24 @@ export default function App() {
       return true;
     }
 
-    const appMatch = normalized.match(/(?:افتح|شغل|ابدأ|ادخل|دخول|روح(?:\s+على)?|اذهب(?:\s+الى)?|انتقل(?:\s+الى)?|توجه(?:\s+الى)?|open|launch|enter|go\s+to)\s+(?:تطبيق\s+)?([\p{L}0-9 ._-]{1,40})$/iu);
+    const appMatch = normalized.match(/(?:افتح(?:ي|لي)?|شغل(?:ي)?|ابدأ(?:ي)?|ادخل(?:ي)?|دخول|روح(?:ي)?|اذهب(?:ي)?|انتقل(?:ي)?|توجه(?:ي)?|open|launch|enter|go\s+to)\s+(?:على\s+|الى\s+|إلى\s+)?(?:تطبيق\s+)?([\p{L}0-9 ._-]{1,40})$/iu);
     if (appMatch) {
-      const requestedApp = appMatch[1].trim();
+      const requestedApp = appMatch[1].trim().replace(/^(?:على|الى|إلى)\s+/u, '').replace(/[.!؟?،,]+$/u, '').trim().toLowerCase();
       const aliases: Record<string, string> = {
-        'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'mail': 'Gmail', 'البريد': 'Gmail', 'البريد الالكتروني': 'Gmail', 'ايميل': 'Gmail', 'الإيميل': 'Gmail',
-        'واتساب': 'WhatsApp', 'يوتيوب': 'YouTube', 'كروم': 'Chrome',
-        'انستغرام': 'Instagram', 'انستجرام': 'Instagram', 'انستا': 'Instagram', 'فيسبوك': 'Facebook',
-        'ماسنجر': 'Messenger', 'تيك توك': 'TikTok', 'تيليجرام': 'Telegram', 'تلغرام': 'Telegram', 'تيليغرام': 'Telegram',
-        'خرائط': 'Maps', 'الخرائط': 'Maps', 'كاميرا': 'Camera', 'الكاميرا': 'Camera',
-        'الساعة': 'Clock', 'الاعدادات': 'Settings', 'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'ايميل': 'Gmail', 'البريد الالكتروني': 'Gmail',
-        'البريد': 'Gmail', 'الهاتف': 'Phone', 'المكالمات': 'Phone',
+        'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'mail': 'Gmail',
+        'البريد': 'Gmail', 'البريد الالكتروني': 'Gmail', 'ايميل': 'Gmail', 'الإيميل': 'Gmail',
+        'واتساب': 'WhatsApp', 'whatsapp': 'WhatsApp', 'يوتيوب': 'YouTube', 'youtube': 'YouTube', 'كروم': 'Chrome', 'chrome': 'Chrome',
+        'انستغرام': 'Instagram', 'انستجرام': 'Instagram', 'انستا': 'Instagram', 'instagram': 'Instagram',
+        'فيسبوك': 'Facebook', 'facebook': 'Facebook', 'ماسنجر': 'Messenger', 'messenger': 'Messenger',
+        'تيك توك': 'TikTok', 'tiktok': 'TikTok', 'تيليجرام': 'Telegram', 'تلغرام': 'Telegram', 'تيليغرام': 'Telegram',
+        'خرائط': 'Maps', 'الخرائط': 'Maps', 'maps': 'Maps', 'كاميرا': 'Camera', 'الكاميرا': 'Camera', 'camera': 'Camera',
+        'الساعة': 'Clock', 'الاعدادات': 'Settings', 'الهاتف': 'Phone', 'المكالمات': 'Phone',
         'الرسائل': 'Messages', 'جهات الاتصال': 'Contacts', 'الاسماء': 'Contacts',
-        'التقويم': 'Calendar', 'الروزنامة': 'Calendar', 'الملفات': 'Files',
-        'مدير الملفات': 'Files', 'المعرض': 'Photos', 'الصور': 'Photos',
+        'التقويم': 'Calendar', 'الروزنامة': 'Calendar', 'تقويم': 'Calendar',
+        'الملفات': 'Files', 'مدير الملفات': 'Files', 'المعرض': 'Photos', 'الصور': 'Photos',
         'متجر بلاي': 'Play Store', 'بلاي ستور': 'Play Store', 'بلاي': 'Play Store',
-        'سبوتيفاي': 'Spotify', 'تطبيق الموسيقى': 'Spotify', 'الحاسبة': 'Calculator', 'الالة الحاسبة': 'Calculator', 'آلة حاسبة': 'Calculator', 'تقويم': 'Calendar', 'فوتوشوب': 'Photos'
+        'سبوتيفاي': 'Spotify', 'تطبيق الموسيقى': 'Spotify',
+        'الحاسبة': 'Calculator', 'الالة الحاسبة': 'Calculator', 'آلة حاسبة': 'Calculator'
       };
       const appName = aliases[requestedApp] || requestedApp;
       if (!/^(الفلاش|الكشاف|المنبه|المؤقت)$/.test(requestedApp)) {
