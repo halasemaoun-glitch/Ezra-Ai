@@ -58,8 +58,8 @@ void main() {
   float farBloom = exp(-pow((radial - 1.035) * 4.6, 2.0));
   float haloBreath = 0.94 + 0.06 * sin(uTime * (uMode > 2.5 ? 4.0 : uMode > 1.5 ? 0.7 : 1.25));
   float auraAngle = atan(p.y, p.x);
-  float paletteStep = mod(floor(uTime / 2.0), 6.0);
-  float paletteHue = paletteStep / 6.0;
+  // Move smoothly through a new dominant hue every two seconds; avoid hard color jumps.
+  float paletteHue = mod(uTime / 2.0, 6.0) / 6.0;
   vec3 rainbowGlow = hsvToRgb(paletteHue);
   float lightRays = 0.5 + 0.5 * sin(auraAngle * 9.0 + uTime * 0.24);
   float rayMask = exp(-pow((radial - 0.99) * 2.4, 2.0));
