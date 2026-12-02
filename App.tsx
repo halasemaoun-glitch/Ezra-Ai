@@ -1,4 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useFonts } from '@expo-google-fonts/noto-sans-arabic/useFonts';
+import { NotoSansArabic_400Regular } from '@expo-google-fonts/noto-sans-arabic/400Regular';
+import { NotoSansArabic_500Medium } from '@expo-google-fonts/noto-sans-arabic/500Medium';
+import { NotoSansArabic_600SemiBold } from '@expo-google-fonts/noto-sans-arabic/600SemiBold';
+import { NotoSansArabic_700Bold } from '@expo-google-fonts/noto-sans-arabic/700Bold';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Alert,
@@ -17,12 +22,29 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
+  Text as NativeText,
+  TextInput as NativeTextInput,
   TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+type EzraFontStyle = React.ComponentProps<typeof NativeText>['style'];
+const getEzraFontFamily = (style: EzraFontStyle) => {
+  if (Platform.OS === 'ios') return 'System';
+  const weight = StyleSheet.flatten(style)?.fontWeight;
+  const numericWeight = weight === 'bold' ? 700 : Number(weight || 400);
+  if (numericWeight >= 700) return 'NotoSansArabic_700Bold';
+  if (numericWeight >= 600) return 'NotoSansArabic_600SemiBold';
+  if (numericWeight >= 500) return 'NotoSansArabic_500Medium';
+  return 'NotoSansArabic_400Regular';
+};
+const Text = (props: React.ComponentProps<typeof NativeText>) => (
+  <NativeText {...props} style={[props.style, { fontFamily: getEzraFontFamily(props.style) }]} />
+);
+const TextInput = (props: React.ComponentProps<typeof NativeTextInput>) => (
+  <NativeTextInput {...props} style={[props.style, { fontFamily: getEzraFontFamily(props.style) }]} />
+);
+
 import * as DocumentPicker from 'expo-document-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -304,7 +326,7 @@ function inspectHabibiReferenceWav(bytes: Uint8Array): { durationSeconds: number
   return { durationSeconds: dataBytes / (sampleRate * bytesPerFrame), sampleRate, channels, bitsPerSample, format };
 }
 
-export default function App() {
+function AppContent() {
   const [message, setMessage] = useState('');
   const [composerInputHeight, setComposerInputHeight] = useState(44);
   const [voiceHome, setVoiceHome] = useState(true);
@@ -5137,8 +5159,8 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   avatarText: { color: '#FFFFFF', fontSize: 22, fontWeight: '600' },
-  name: { color: '#F5F7FF', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 24, letterSpacing: 3.2, fontWeight: '700' },
-  headerActionText: { color: '#DCE3F5', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 11, fontWeight: '600' },
+  name: { color: '#F5F7FF', fontSize: 24, letterSpacing: 3.2, fontWeight: '700' },
+  headerActionText: { color: '#DCE3F5', fontSize: 11, fontWeight: '600' },
   logoutIconButton: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#141821', borderWidth: 1, borderColor: '#30394D' },
   logoutIconText: { color: '#DCE3F5', fontSize: 20, lineHeight: 22 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
@@ -5205,12 +5227,12 @@ const styles = StyleSheet.create({
   memoryActionText: { color: '#E7B9D8', fontSize: 10, fontWeight: '600' },
   assistantModeWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm, backgroundColor: '#000000', borderBottomWidth: 1, borderBottomColor: '#20232B' },
   assistantModeHeading: { alignItems: 'flex-end', gap: 3 },
-  assistantModeTitle: { color: '#F4F6FB', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 12, fontWeight: '700' },
-  assistantModeDescription: { color: '#9299A8', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 10, textAlign: 'right' },
+  assistantModeTitle: { color: '#F4F6FB', fontSize: 12, fontWeight: '700' },
+  assistantModeDescription: { color: '#9299A8', fontSize: 10, textAlign: 'right' },
   assistantModeOptions: { flexDirection: 'row-reverse', gap: spacing.xs },
   assistantModeChip: { flex: 1, minHeight: 40, paddingHorizontal: spacing.xs, borderRadius: 14, borderWidth: 1, borderColor: '#292E3A', backgroundColor: '#11141A', alignItems: 'center', justifyContent: 'center' },
   assistantModeChipActive: { backgroundColor: '#1D3269', borderColor: '#6488F5' },
-  assistantModeChipText: { color: '#AAB1C0', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 10, fontWeight: '600', textAlign: 'center' },
+  assistantModeChipText: { color: '#AAB1C0', fontSize: 10, fontWeight: '600', textAlign: 'center' },
   assistantModeChipTextActive: { color: '#FFFFFF' },
   assistantModeSafety: { color: colors.textSecondary, fontSize: 9, lineHeight: 15, textAlign: 'right' },
   learningToolsButton: { alignSelf: 'flex-end', minHeight: 38, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.accentBright, backgroundColor: colors.surface, justifyContent: 'center' },
@@ -5223,8 +5245,8 @@ const styles = StyleSheet.create({
   line: { height: 1, backgroundColor: '#26242C' },
   welcome: { paddingHorizontal: 24, paddingTop: 22, paddingBottom: 6, alignItems: 'flex-end' },
   welcomeSmall: { color: '#8EA8F7', fontSize: 10, marginBottom: 10, textAlign: 'right' },
-  welcomeTitle: { color: '#F5F7FC', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 27, fontWeight: '600', textAlign: 'right' },
-  welcomeSubtitle: { color: '#9299A8', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 13, marginTop: 7, textAlign: 'right' },
+  welcomeTitle: { color: '#F5F7FC', fontSize: 27, fontWeight: '600', textAlign: 'right' },
+  welcomeSubtitle: { color: '#9299A8', fontSize: 13, marginTop: 7, textAlign: 'right' },
   chat: { flex: 1, backgroundColor: '#000000' },
   chatContent: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 26, gap: 22, flexGrow: 1 },
   
@@ -5237,13 +5259,13 @@ const styles = StyleSheet.create({
   userAvatar: { backgroundColor: '#51263F', borderColor: '#B96891' },
   userAvatarText: { color: '#FFE8F4', fontWeight: '800', fontSize: 13 },
   messageColumn: { maxWidth: '84%', minWidth: 0, flexShrink: 1, gap: 6 },
-  messageSenderLabel: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 10, fontWeight: '700', letterSpacing: 0.7, marginBottom: 1 }, 
+  messageSenderLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.7, marginBottom: 1 }, 
   ezraSenderLabel: { color: '#D28AB8', alignSelf: 'flex-start', paddingLeft: 3 },
   userSenderLabel: { color: '#E6A3C5', alignSelf: 'flex-end', paddingRight: 3 },
   messageBubble: { maxWidth: '100%', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.xl, borderWidth: 1 },
   ezraBubble: { backgroundColor: '#15171D', borderColor: '#292D38', borderBottomLeftRadius: 8, borderTopLeftRadius: 22 }, 
   userBubble: { backgroundColor: '#202B49', borderColor: '#3B5B9B', borderBottomRightRadius: 8, borderTopRightRadius: 22 }, 
-  messageText: { color: '#F5F6FA', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 15, lineHeight: 27, flexShrink: 1 }, 
+  messageText: { color: '#F5F6FA', fontSize: 15, lineHeight: 27, flexShrink: 1 }, 
   rtlMessageText: { textAlign: 'right', writingDirection: 'rtl' },
   ltrMessageText: { textAlign: 'left', writingDirection: 'ltr' },
   messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 1 },
@@ -5314,10 +5336,10 @@ const styles = StyleSheet.create({
   },
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 18, paddingVertical: 8 },
   typingBubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#151C2B', borderWidth: 1, borderColor: '#354A78' },
-  typingText: { color: '#AFC3FF', fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), fontSize: 12 },
+  typingText: { color: '#AFC3FF', fontSize: 12 },
   composerAction: { width: 36, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(213,169,204,0.08)' },
   attachText: { color: '#D8A7C2', fontSize: 25, lineHeight: 29, fontWeight: '400' },
-  input: { flex: 1, minWidth: 0, color: '#F7F8FC', ...typography.input, fontFamily: Platform.select({ ios: 'System', android: 'sans-serif' }), minHeight: 44, maxHeight: 112, paddingHorizontal: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, textAlignVertical: 'center' }, 
+  input: { flex: 1, minWidth: 0, color: '#F7F8FC', ...typography.input, minHeight: 44, maxHeight: 112, paddingHorizontal: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, textAlignVertical: 'center' }, 
   rtlInput: { textAlign: 'right', writingDirection: 'rtl' },
   ltrInput: { textAlign: 'left', writingDirection: 'ltr' },
   voiceButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#293E9B', borderWidth: 1, borderColor: '#7794FF', shadowColor: '#5478FF', shadowOpacity: 0.62, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 }, 
@@ -5355,3 +5377,17 @@ const styles = StyleSheet.create({
 
 
 // CI: rebuild the current integrated Android test APK.
+
+
+/** Load the licensed cross-platform Arabic font before mounting any EZRA screen. */
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    NotoSansArabic_400Regular,
+    NotoSansArabic_500Medium,
+    NotoSansArabic_600SemiBold,
+    NotoSansArabic_700Bold,
+  });
+
+  if (!fontsLoaded) return null;
+  return <AppContent />;
+}
