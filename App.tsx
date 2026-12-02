@@ -285,7 +285,7 @@ const activeMotionLevel = (index: number, listening: boolean, thinking: boolean,
   return 0.18;
 };
 
-function EzraOrb({ status, voiceLevel = 0, onPress }: { status: string; voiceLevel?: number; onPress?: () => void }) {
+function EzraOrb({ status, voiceLevel = 0 }: { status: string; voiceLevel?: number }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const stageSize = Math.min(384, Math.max(240, Math.min(screenWidth - 20, screenHeight - 410)));
   const waveform = useRef(Array.from({ length: 9 }, () => new Animated.Value(0.18))).current;
@@ -1962,8 +1962,8 @@ export default function App() {
     setVoiceLevel(0);
   }, [voiceHome, isListening, speakingMessageId]);
 
-  // In fallback TTS mode, wait until playback finishes before reopening Android speech recognition.
-  // Gemini Live keeps its native microphone stream open continuously and does not use this recognizer.
+  // The standard voice path keeps EZRA's existing cloud voice and reopens recognition
+  // during playback only to detect and honor user interruptions.
 
   useEffect(() => {
     // The voice home is hands-free: keep automatic listening enabled while visible.
