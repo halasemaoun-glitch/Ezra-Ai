@@ -4280,7 +4280,7 @@ function AppContent() {
                         } catch (error) {
                           Alert.alert('تعذّر فتح الإعدادات', String(error));
                         }
-                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11, borderWidth: 1, borderColor: item.color, backgroundColor: item.tint }}>
+                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11, borderWidth: 1, borderColor: '#80516F', backgroundColor: '#1B151E' }}>
                         <Text style={{ color: '#E9B8D8', fontSize: 11, fontWeight: '700' }}>{phonePermissions.accessibility ? 'إدارة خدمة EZRA' : 'تفعيل خدمة EZRA في Android'}</Text>
                       </TouchableOpacity>
                     </View>
