@@ -41,6 +41,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import EzraOrb3D from './src/EzraOrb3D';
 import { EzraFontText as Text, EzraFontTextInput as TextInput } from './src/components/EzraFont';
+import EzraMessageContent from './src/components/EzraMessageContent';
 import { EzraButton, EzraTextField } from './src/components/DesignSystem';
 import { colors, motion, radius, spacing, typography, shadows } from './src/theme';
 import { ASSISTANT_MODE_OPTIONS, getAssistantModeGuidance, getAssistantModeSuggestions, type AssistantMode } from './src/modes/assistantModes';
@@ -4822,7 +4823,7 @@ function AppContent() {
                     item.sender === 'user' ? styles.userBubble : styles.ezraBubble,
                   ]}
                 >
-                  {!!item.text && <Text selectable style={[styles.messageText, /[\u0590-\u08FF]/.test(item.text) ? styles.rtlMessageText : styles.ltrMessageText]}>{item.text}</Text>}
+                  {!!item.text && (item.sender === 'ezra' ? <EzraMessageContent content={item.text} selectable /> : <Text selectable style={[styles.messageText, /[\u0590-\u08FF]/.test(item.text) ? styles.rtlMessageText : styles.ltrMessageText]}>{item.text}</Text>)}
                   {item.attachment && (
                     <View style={styles.messageAttachment}>
                       {item.attachment.kind === 'image' && !!item.attachment.uri && (
@@ -5171,7 +5172,7 @@ const styles = StyleSheet.create({
   },
   privateText: { color: '#D5A9CC', fontSize: 9, letterSpacing: 1.2 },
   historyBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end' },
-  historyPanel: { height: '78%', backgroundColor: '#15131A', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: '#493849', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
+  historyPanel: { height: '82%', backgroundColor: '#090B10', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#28334A', paddingHorizontal: 18, paddingTop: 20, paddingBottom: 28 },
   historyHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   historyHeadingWrap: { alignItems: 'flex-end', flex: 1 },
   historyTitle: { color: '#F5F0F5', fontSize: 19, fontWeight: '700' },
@@ -5179,12 +5180,12 @@ const styles = StyleSheet.create({
   historyClose: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#29212B', alignItems: 'center', justifyContent: 'center' },
   historyCloseText: { color: '#E7B9D8', fontSize: 25, lineHeight: 28 },
   historyEmpty: { color: '#A69BAA', textAlign: 'center', marginTop: 45, fontSize: 13 },
-  historyItem: { padding: 15, marginBottom: 9, borderRadius: 14, backgroundColor: '#211F27', borderWidth: 1, borderColor: '#39323D' },
+  historyItem: { padding: 15, marginBottom: 9, borderRadius: 16, backgroundColor: '#121722', borderWidth: 1, borderColor: '#273247' },
   historyItemRow: { flexDirection: 'row-reverse', alignItems: 'stretch', gap: 8, marginBottom: 9 },
   historyItemOpen: { flex: 1, marginBottom: 0 },
   historyDeleteButton: { paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center', borderRadius: 12, backgroundColor: '#38252B', borderWidth: 1, borderColor: '#63404B' },
   historyDeleteText: { color: '#E7B9D8', fontSize: 10, fontWeight: '600' },
-  historyItemActive: { borderColor: '#B58DAE', backgroundColor: '#2B202D' },
+  historyItemActive: { borderColor: '#6487E8', backgroundColor: '#19243A' },
   historyDate: { color: '#A98BA5', fontSize: 10, textAlign: 'right', marginBottom: 7 },
   historyItemTitle: { color: '#F1ECF2', fontSize: 13, lineHeight: 20, textAlign: 'right' },
   historyCurrent: { color: '#D5A9CC', fontSize: 10, textAlign: 'right', marginTop: 7 },
@@ -5232,7 +5233,7 @@ const styles = StyleSheet.create({
   welcomeTitle: { color: '#F5F7FC', fontSize: 27, fontWeight: '600', textAlign: 'right' },
   welcomeSubtitle: { color: '#9299A8', fontSize: 13, marginTop: 7, textAlign: 'right' },
   chat: { flex: 1, backgroundColor: '#000000' },
-  chatContent: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 26, gap: 22, flexGrow: 1 },
+  chatContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 30, gap: 20, flexGrow: 1 },
   
   
   messageRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-end', gap: 9 },
@@ -5242,17 +5243,17 @@ const styles = StyleSheet.create({
   miniAvatarText: { color: '#F0B6DD', fontWeight: '800', fontSize: 14 },
   userAvatar: { backgroundColor: '#51263F', borderColor: '#B96891' },
   userAvatarText: { color: '#FFE8F4', fontWeight: '800', fontSize: 13 },
-  messageColumn: { maxWidth: '84%', minWidth: 0, flexShrink: 1, gap: 6 },
+  messageColumn: { maxWidth: '89%', minWidth: 0, flexShrink: 1, gap: 7 },
   messageSenderLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.7, marginBottom: 1 }, 
   ezraSenderLabel: { color: '#D28AB8', alignSelf: 'flex-start', paddingLeft: 3 },
   userSenderLabel: { color: '#E6A3C5', alignSelf: 'flex-end', paddingRight: 3 },
-  messageBubble: { maxWidth: '100%', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.xl, borderWidth: 1 },
-  ezraBubble: { backgroundColor: '#15171D', borderColor: '#292D38', borderBottomLeftRadius: 8, borderTopLeftRadius: 22 }, 
-  userBubble: { backgroundColor: '#202B49', borderColor: '#3B5B9B', borderBottomRightRadius: 8, borderTopRightRadius: 22 }, 
+  messageBubble: { maxWidth: '100%', paddingHorizontal: 15, paddingVertical: 13, borderRadius: 21, borderWidth: 1 },
+  ezraBubble: { backgroundColor: '#11141B', borderColor: '#252B39', borderBottomLeftRadius: 7, borderTopLeftRadius: 21 }, 
+  userBubble: { backgroundColor: '#1B2B50', borderColor: '#3C5FA8', borderBottomRightRadius: 7, borderTopRightRadius: 21 }, 
   messageText: { color: '#F5F6FA', fontSize: 15, lineHeight: 27, flexShrink: 1 }, 
   rtlMessageText: { textAlign: 'right', writingDirection: 'rtl' },
   ltrMessageText: { textAlign: 'left', writingDirection: 'ltr' },
-  messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 1 },
+  messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 3, marginLeft: 2 },
   speakButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
   speakText: { color: '#D9A4C2', fontSize: 11, fontWeight: '600' },
   copyButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
@@ -5299,17 +5300,17 @@ const styles = StyleSheet.create({
   pendingText: { color: '#D5C5D5', fontSize: 11, flex: 1 },
   removeAttachment: { color: '#E7B9D8', fontSize: 21, paddingHorizontal: 6 },
   composer: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-    minHeight: 66,
+    marginHorizontal: 12,
+    marginTop: 7,
+    marginBottom: 10,
+    minHeight: 64,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#111318',
+    backgroundColor: '#10131A',
     borderWidth: 1,
-    borderColor: '#303541',
+    borderColor: '#34415C',
     borderRadius: 25,
     gap: spacing.xs,
     shadowColor: '#496BCE',
