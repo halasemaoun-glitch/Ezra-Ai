@@ -42,6 +42,7 @@ import { StatusBar } from 'expo-status-bar';
 import EzraOrb3D from './src/EzraOrb3D';
 import { EzraFontText as Text, EzraFontTextInput as TextInput } from './src/components/EzraFont';
 import EzraMessageContent from './src/components/EzraMessageContent';
+import PersonalFeaturesHub from './src/components/PersonalFeaturesHub';
 import { EzraButton, EzraTextField } from './src/components/DesignSystem';
 import { colors, motion, radius, spacing, typography, shadows } from './src/theme';
 import { ASSISTANT_MODE_OPTIONS, getAssistantModeGuidance, getAssistantModeSuggestions, type AssistantMode } from './src/modes/assistantModes';
@@ -3857,20 +3858,21 @@ function AppContent() {
                       <Text style={{ color: '#A7AAB4', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 6 }}>مساحة أنيقة لتخصيص رفيقك وإدارة قدراته.</Text>
                     </View>
                     <View style={{ gap: 12 }}>
-                      <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>تخصيص EZRA</Text>
+                      <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>الأقسام السبعة</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
                         {([
-                          { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'الشخصية وطريقة التواصل', icon: '🪄', color: '#D8A6FF', tint: '#2B2038' },
-                          { id: 'memory', title: 'الذاكرة', subtitle: 'ذكرياتك وتفضيلاتك', icon: '🧠', color: '#8FC7FF', tint: '#1D2B3C' },
-                          { id: 'files', title: 'الملفات والمعرفة', subtitle: 'مكتبتك ومستنداتك', icon: '📚', color: '#F2C17B', tint: '#382B1D' },
-                          { id: 'voice', title: 'الصوت', subtitle: 'الصوت والاستماع', icon: '🎙️', color: '#FF9CCB', tint: '#3A2030' },
-                          { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'الأوامر والأذونات', icon: '📱', color: '#75DCCB', tint: '#1B3532' },
-                          { id: 'ai', title: 'الذكاء الاصطناعي', subtitle: 'النموذج وأسلوب الرد', icon: '✨', color: '#F2D36F', tint: '#38331D' },
+                          { id: 'companion', title: 'الصديق الشخصي', subtitle: 'شخصية EZRA وطريقة التواصل', icon: '✧', color: '#D8A6FF', tint: '#2B2038', target: 'الرفيق الشخصي' },
+                          { id: 'memory', title: 'الذاكرة', subtitle: 'ذكرياتك وتفضيلاتك', icon: '◉', color: '#8FC7FF', tint: '#1D2B3C', target: 'الذاكرة' },
+                          { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك', icon: '▤', color: '#F2C17B', tint: '#382B1D', target: 'الملفات وقاعدة المعرفة' },
+                          { id: 'voice', title: 'الصوت والاستماع', subtitle: 'الصوت والتفاعل السمعي', icon: '♫', color: '#FF9CCB', tint: '#3A2030', target: 'voice' },
+                          { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'الأذونات وخدمات الجهاز', icon: '▣', color: '#75DCCB', tint: '#1B3532', target: 'التحكم بالهاتف' },
+                          { id: 'ai', title: 'الذكاء الاصطناعي والنموذج', subtitle: 'المزود والنموذج وأسلوب الرد', icon: '✦', color: '#F2D36F', tint: '#38331D', target: 'الذكاء الاصطناعي المتقدم' },
+                          { id: 'personal', title: 'الميزات الشخصية', subtitle: 'العافية والمال والعادات واللياقة', icon: '♡', color: '#F28AB8', tint: '#3A2030', target: 'الميزات الشخصية' },
                         ] as const).map(item => (
                           <TouchableOpacity
                             key={item.id}
                             activeOpacity={0.86}
-                            onPress={() => setSettingsSection(item.id === 'voice' ? 'voice' : item.title === 'الملفات والمعرفة' ? 'الملفات وقاعدة المعرفة' : item.title === 'الذكاء الاصطناعي' ? 'الذكاء الاصطناعي المتقدم' : item.title)}
+                            onPress={() => setSettingsSection(item.target)}
                             accessibilityRole="button"
                             accessibilityLabel={item.title}
                             style={{ width: '48.5%', minHeight: 142, borderRadius: 22, borderWidth: 1, borderColor: item.color + '55', backgroundColor: '#15171D', padding: 14, justifyContent: 'space-between' }}
@@ -4300,6 +4302,11 @@ function AppContent() {
                     {Platform.OS !== 'android' ? <Text style={{ color: '#E5B7C8', fontSize: 11, textAlign: 'right' }}>أدوات التحكم هذه مخصصة لنظام Android. ستظل إعدادات التطبيق الأخرى متاحة.</Text> : null}
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة خصوصية: لا يطلب EZRA صلاحية CALL_PHONE أو SEND_SMS؛ الاتصال والرسائل يحتاجان مراجعتك داخل تطبيق الهاتف أو الرسائل. بعض اختصارات النظام قد تختلف حسب إصدار Android والشركة المصنّعة.</Text>
                   </View>
+                ) : settingsSection === 'الميزات الشخصية' ? (
+                  <PersonalFeaturesHub
+                    onSpeak={(text, id) => { void speak(text, id); }}
+                    onAskEzra={prompt => { setMessage(prompt); setSettingsVisible(false); setSettingsSection(null); setVoiceHome(false); }}
+                  />
                 ) : settingsSection === 'الذكاء الاصطناعي المتقدم' ? (
                   <View style={{ gap: 16, paddingBottom: 24 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
