@@ -6,6 +6,12 @@ import { EzraFontText as Text, EzraFontTextInput as EzraInput } from './EzraFont
 
 type Reminder = { id: string; notificationId: string; title: string; dateTime: string };
 const KEY = 'ezra:reminders:v1';
+const isRealLocalDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
+};
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -33,7 +39,7 @@ export default function RemindersHub() {
   }, [items, loaded]);
 
   const addReminder = async () => {
-    if (!title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    if (!title.trim() || !isRealLocalDate(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
       Alert.alert('بيانات التذكير', 'أدخلي عنواناً وتاريخاً بصيغة YYYY-MM-DD ووقتاً بصيغة HH:MM.');
       return;
     }
