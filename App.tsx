@@ -22,28 +22,11 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  Text as NativeText,
-  TextInput as NativeTextInput,
+  
   TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
-type EzraFontStyle = React.ComponentProps<typeof NativeText>['style'];
-const getEzraFontFamily = (style: EzraFontStyle) => {
-  if (Platform.OS === 'ios') return 'System';
-  const weight = StyleSheet.flatten(style)?.fontWeight;
-  const numericWeight = weight === 'bold' ? 700 : Number(weight || 400);
-  if (numericWeight >= 700) return 'NotoSansArabic_700Bold';
-  if (numericWeight >= 600) return 'NotoSansArabic_600SemiBold';
-  if (numericWeight >= 500) return 'NotoSansArabic_500Medium';
-  return 'NotoSansArabic_400Regular';
-};
-const Text = (props: React.ComponentProps<typeof NativeText>) => (
-  <NativeText {...props} style={[props.style, { fontFamily: getEzraFontFamily(props.style) }]} />
-);
-const TextInput = (props: React.ComponentProps<typeof NativeTextInput>) => (
-  <NativeTextInput {...props} style={[props.style, { fontFamily: getEzraFontFamily(props.style) }]} />
-);
 
 import * as DocumentPicker from 'expo-document-picker';
 import * as Clipboard from 'expo-clipboard';
@@ -57,6 +40,7 @@ import {
 } from 'expo-speech-recognition';
 import { StatusBar } from 'expo-status-bar';
 import EzraOrb3D from './src/EzraOrb3D';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './src/components/EzraFont';
 import { EzraButton, EzraTextField } from './src/components/DesignSystem';
 import { colors, motion, radius, spacing, typography, shadows } from './src/theme';
 import { ASSISTANT_MODE_OPTIONS, getAssistantModeGuidance, getAssistantModeSuggestions, type AssistantMode } from './src/modes/assistantModes';
