@@ -190,7 +190,7 @@ void main() {
   color += rainbowHighlight * (fresnel * 0.82 + rimLight * 0.34 + fluidVein * (0.13 + uEnergy * 0.20));
   color += vec3(1.0, 0.82, 0.97) * specular * 1.18;
   color += vec3(1.0, 0.88, 1.0) * fillSpecular * 0.34;
-  color += uAccentColor * broadSpecular * 0.28;
+  color += rainbowGlow * broadSpecular * 0.24;
   color += rainbowHighlight * cloud * 0.12;
   color += rainbowHighlight * microFilament * (0.045 + uEnergy * 0.035);
   // A restrained grazing highlight makes the glass-like edge read as a solid volume.
@@ -376,7 +376,7 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
         const pulse = smoothedPulse;
         const time = reducedMotionRef.current ? 0 : (timestamp - startTime) / 1000;
 
-        gl.clearColor(0.018, 0.009, 0.025, 1);
+        gl.clearColor(0.0, 0.0, 0.0, 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.useProgram(program);
         gl.uniform1f(timeLocation, time);
