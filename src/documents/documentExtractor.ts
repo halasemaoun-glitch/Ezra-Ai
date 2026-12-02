@@ -256,7 +256,7 @@ export async function extractDocumentTextFromUri(
   // second 50 MB Uint8Array and then decoding it, which can spike memory and
   // freeze lower-memory Android devices while importing knowledge files.
   if (['txt', 'md', 'csv', 'json'].includes(extension)) {
-    const content = (await sourceFile.text()).replace(/^\\uFEFF/, '').trim();
+    const content = (await sourceFile.text()).replace(/^\uFEFF/, '').trim();
     if (!content) throw new Error('الملف فارغ أو لا يحتوي على نص قابل للاستخراج.');
     const extractedBytes = new TextEncoder().encode(content).byteLength;
     if (extractedBytes > maxExtractedBytes) {
