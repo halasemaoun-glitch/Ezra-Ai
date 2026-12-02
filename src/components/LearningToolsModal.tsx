@@ -17,11 +17,10 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
+    TouchableOpacity,
   View,
 } from 'react-native';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 import {
   DENTAL_QUIZ,
   DENTAL_REFERENCE_LIBRARY,
