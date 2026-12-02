@@ -3890,12 +3890,13 @@ function AppContent() {
                     </View>
                     <View style={{ gap: 12 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>الميزات</Text>
+                        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>خدمات الهاتف والتكاملات</Text>
                         <Text style={{ color: '#9297A4', fontSize: 11 }}>قدرات EZRA الإضافية</Text>
                       </View>
                       <View style={{ gap: 10 }}>
                         {([
                           { title: 'الموقع والطقس', subtitle: 'الطقس والأماكن القريبة وفتح الخرائط', icon: '📍', color: '#64D7C4', tint: '#183631', state: 'ضمن خطة الربط' },
+                          { title: 'الخرائط والأماكن القريبة', subtitle: 'العثور على الأماكن وفتحها في تطبيق الخرائط', icon: '🗺️', color: '#45C9B4', tint: '#12332F', state: 'يتطلب إذن الموقع أو إدخال موقع يدوي' },
                           { title: 'تكامل Google', subtitle: 'Gmail · Calendar · Drive · Maps والخدمات المتاحة', icon: '🌐', color: '#8CB8FF', tint: '#1C2B43', state: 'يتطلب ربط الحساب' },
                           { title: 'التقويم', subtitle: 'قراءة المواعيد وإضافة الفعاليات', icon: '🗓️', color: '#B9A0FF', tint: '#2A2140', state: 'يتطلب ربط التقويم' },
                           { title: 'بحث الإنترنت', subtitle: 'الأخبار الحية والمعلومات مع المصادر', icon: '🔎', color: '#F2C17B', tint: '#382B1D', state: 'ضمن خطة الربط' },
@@ -3903,6 +3904,7 @@ function AppContent() {
                           { title: 'أوقات الصلاة', subtitle: 'مواقيت الصلاة وتنبيهات اختيارية', icon: '🌙', color: '#75DCCB', tint: '#1B3532', state: 'ضمن خطة الربط' },
                           { title: 'الترجمة الفورية', subtitle: 'ترجمة النصوص والمحادثات', icon: '🌍', color: '#F0A5A5', tint: '#3A2225', state: 'ضمن خطة التطوير' },
                           { title: 'ملخص يومي', subtitle: 'مواعيدك وتذكيراتك وخطة يومك', icon: '☀️', color: '#E7D477', tint: '#37321D', state: 'ضمن خطة التطوير' },
+                          { title: 'المنظم اليومي والمهام', subtitle: 'قائمة مهام وخطة يومية ومتابعة الإنجاز', icon: '☑️', color: '#65D99A', tint: '#153626', state: 'ضمن خطة ربط المهام والتذكيرات' },
                         ] as const).map(item => (
                           <TouchableOpacity
                             key={item.title}
