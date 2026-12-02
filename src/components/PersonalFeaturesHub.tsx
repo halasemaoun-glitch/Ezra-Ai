@@ -10,7 +10,7 @@ type PersonalData = {
   taste: string[]; foods: Entry[]; workouts: Entry[]; breathing: Entry[];
 };
 const KEY = 'ezra:personal-features:v1';
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => { const now = new Date(); const year = now.getFullYear(); const month = String(now.getMonth() + 1).padStart(2, '0'); const day = String(now.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 const initial: PersonalData = {
   mood: [], cycle: { lastPeriod: '', cycleDays: '28', periodDays: '5' },
   money: [], habit: { name: '', startDate: today(), reason: '', logs: [] },
@@ -150,7 +150,7 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
       {active === 'breathing' ? (
         <>
           <View style={[styles.breathCircle, { borderColor: current?.color }]}>
-            <Text style={{ color: current?.color, fontSize: 35, fontWeight: '900' }}>{breathing ? (breathSeconds % 10 < 4 ? 'شهيق' : breathSeconds % 10 < 6 ? 'ثبات' : 'زفير') : 'تنفّس'}</Text>
+            <Text style={{ color: current?.color, fontSize: 35, fontWeight: '900' }}>{breathing ? (breathSeconds % 12 < 4 ? 'شهيق' : breathSeconds % 12 < 6 ? 'ثبات' : 'زفير') : 'تنفّس'}</Text>
             <Text style={styles.muted}>{breathing ? Math.max(0, breathDuration - breathSeconds) + ' ثانية متبقية' : 'شهيق 4 · ثبات 2 · زفير 6'}</Text>
           </View>
           <Text style={styles.label}>مدة الجلسة</Text>
