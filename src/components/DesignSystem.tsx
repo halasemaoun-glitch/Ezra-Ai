@@ -1,26 +1,15 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   StyleProp,
-  Text,
-  TextInput,
   TextInputProps,
   TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
 import { colors, componentTokens, iconography, radius, shadows, spacing, typography, EzraIconName, EzraTextVariant } from '../theme';
-
-const ezraFontFamily = (weight: number = 400) => {
-  if (Platform.OS === 'ios') return 'System';
-  if (weight >= 700) return 'NotoSansArabic_700Bold';
-  if (weight >= 600) return 'NotoSansArabic_600SemiBold';
-  if (weight >= 500) return 'NotoSansArabic_500Medium';
-  return 'NotoSansArabic_400Regular';
-};
-
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 
 export function EzraText({
   variant = 'body',
@@ -29,7 +18,7 @@ export function EzraText({
   children,
   ...props
 }: React.ComponentProps<typeof Text> & { variant?: EzraTextVariant; color?: string }) {
-  return <Text {...props} style={[{ writingDirection: 'rtl', textAlign: 'right', fontFamily: ezraFontFamily(variant === 'display' || variant === 'title' || variant === 'heading' || variant === 'subheading' || variant === 'bodyStrong' || variant === 'button' ? 700 : variant === 'caption' ? 500 : 400) }, typography[variant], { color }, style]}>{children}</Text>;
+  return <Text {...props} style={[{ writingDirection: 'rtl', textAlign: 'right' }, typography[variant], { color }, style]}>{children}</Text>;
 }
 
 type EzraButtonProps = {
@@ -89,7 +78,7 @@ export function EzraButton({
       ]}
     >
       {loading ? <ActivityIndicator color={palette.color} /> : (
-        <Text style={{ color: palette.color, ...typography.button, fontFamily: ezraFontFamily(700) }}>{title}</Text>
+        <Text style={{ color: palette.color, ...typography.button }}>{title}</Text>
       )}
     </Pressable>
   );
@@ -128,7 +117,6 @@ export function EzraTextField({ label, error, containerStyle, style, onFocus, on
             writingDirection: 'rtl',
             textAlign: 'right',
             ...typography.input,
-            fontFamily: ezraFontFamily(400),
           },
           style,
         ]}
@@ -182,7 +170,7 @@ export function EzraIcon({
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility={accessibilityLabel ? 'yes' : 'no'}
-      style={{ color, fontSize: size, lineHeight: size + 5, fontWeight: '500', textAlign: 'center', fontFamily: ezraFontFamily(500) }}
+      style={{ color, fontSize: size, lineHeight: size + 5, fontWeight: '500', textAlign: 'center' }}
     >
       {iconography.glyphs[name]}
     </Text>
