@@ -260,9 +260,8 @@ const createConversationId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replac
 
 function EzraOrb({ status, voiceLevel = 0 }: { status: string; voiceLevel?: number }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  // Keep the orb dominant while reserving room for the header, status and bottom navigation.
-  const availableHeight = Math.max(232, screenHeight - 350);
-  const stageSize = Math.min(440, Math.max(232, Math.min(screenWidth - 24, availableHeight)));
+  // Match the renderer's actual canvas size so the touch target and visible orb stay aligned.
+  const stageSize = Math.min(384, Math.max(240, Math.min(screenWidth - 20, screenHeight - 410)));
   return (
     <View style={styles.orbSection}>
       <View style={[styles.orbStage, { width: stageSize, height: stageSize }]}>
