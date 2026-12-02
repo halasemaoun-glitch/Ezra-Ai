@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, Switch, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, TextInput, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EzraFontText as Text } from './EzraFont';
 
@@ -58,12 +58,16 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
 
   useEffect(() => {
     if (!breathing) return;
-    const timer = setInterval(() => setBreathSeconds(seconds => {
-      if (seconds + 1 >= breathDuration) { setBreathing(false); return breathDuration; }
-      return seconds + 1;
-    }), 1000);
+    const timer = setInterval(() => setBreathSeconds(seconds => Math.min(breathDuration, seconds + 1)), 1000);
     return () => clearInterval(timer);
   }, [breathing, breathDuration]);
+
+  useEffect(() => {
+    if (breathing && breathSeconds >= breathDuration) {
+      setBreathing(false);
+      setData(old => ({ ...old, breathing: [{ id: String(Date.now()), date: today(), title: 'جلسة تنفس مكتملة', detail: 'إرشاد صوتي من EZRA', value: Math.round(breathDuration / 60) }, ...old.breathing] }));
+    }
+  }, [breathing, breathSeconds, breathDuration]);
 
   const current = features.find(item => item.id === active);
   const todayFoods = data.foods.filter(item => item.date === today()).reduce((sum, item) => sum + item.value, 0);
@@ -146,7 +150,7 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
           <Text style={styles.label}>مدة الجلسة</Text>
           <View style={styles.chips}>{[60, 180, 300].map(seconds => <TouchableOpacity key={seconds} onPress={() => { setBreathDuration(seconds); setBreathSeconds(0); }} style={[styles.chip, breathDuration === seconds && { borderColor: current?.color, backgroundColor: current?.tint }]}><Text style={styles.entryTitle}>{seconds / 60} د</Text></TouchableOpacity>)}</View>
           {saveButton(breathing ? 'إيقاف الجلسة' : 'ابدأ جلسة التنفس', () => {
-            if (breathing) { setBreathing(false); setBreathSeconds(0); return; }
+            if (breathing) { setBreathing(false); if (breathSeconds > 0) setData(old => ({ ...old, breathing: [{ id: String(Date.now()), date: today(), title: 'جلسة تنفس متوقفة', detail: 'جلسة إرشادية من EZRA', value: Math.round(breathSeconds / 60) }, ...old.breathing] })); setBreathSeconds(0); return; }
             setBreathSeconds(0); setBreathing(true);
             onSpeak?.('لنأخذ لحظة هدوء معاً. خذي شهيقاً ببطء، اثبتي قليلاً، ثم أخرجي الهواء بهدوء. لا تضغطي على نفسك، وتوقفي إذا شعرتِ بدوار أو انزعاج.', 'personal-breathing-' + Date.now());
           })}
