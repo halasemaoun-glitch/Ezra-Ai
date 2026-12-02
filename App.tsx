@@ -260,7 +260,9 @@ const createConversationId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replac
 
 function EzraOrb({ status, voiceLevel = 0 }: { status: string; voiceLevel?: number }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const stageSize = Math.min(440, Math.max(280, Math.min(screenWidth - 8, screenHeight - 300)));
+  // Keep the orb dominant while reserving room for the header, status and bottom navigation.
+  const availableHeight = Math.max(232, screenHeight - 350);
+  const stageSize = Math.min(440, Math.max(232, Math.min(screenWidth - 24, availableHeight)));
   return (
     <View style={styles.orbSection}>
       <View style={[styles.orbStage, { width: stageSize, height: stageSize }]}>
@@ -5056,8 +5058,8 @@ const styles = StyleSheet.create({
   rateButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#38263A', alignItems: 'center', justifyContent: 'center' },
   rateButtonText: { color: '#F0C9E4', fontSize: 21 },
   settingsFootnote: { color: '#827684', fontSize: 10, textAlign: 'right', marginTop: 18, lineHeight: 17 },
-  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: '#000000' },
-  mainTabBar: { width: '100%', minHeight: 64, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: '#242424', backgroundColor: '#080808', borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, marginTop: spacing.sm },
+  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingBottom: 4, paddingHorizontal: 16, backgroundColor: '#000000' },
+  mainTabBar: { width: '100%', minHeight: 60, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: '#242424', backgroundColor: '#080808', borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: 6, marginTop: spacing.xs },
   mainTab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs, borderRadius: radius.md },
   mainTabActive: { backgroundColor: '#151515', borderWidth: 1, borderColor: '#363636' },
   mainTabIcon: { color: '#897888', fontSize: 19, lineHeight: 22 },
@@ -5065,8 +5067,8 @@ const styles = StyleSheet.create({
   mainTabLabel: { color: '#8E7D8E', fontSize: 10, fontWeight: '500' },
   mainTabLabelActive: { color: '#FFFFFF', fontWeight: '700' },
 
-  voiceOrbWrap: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  voiceStateBlock: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingTop: 0, paddingBottom: 4 },
+  voiceOrbWrap: { flex: 1, minHeight: 232, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  voiceStateBlock: { width: '100%', minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingTop: 0, paddingBottom: 2 },
   voiceStateLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   voiceStateDot: { width: 8, height: 8, borderRadius: 4 },
   voiceStateDotListening: { backgroundColor: '#2F9BFF', shadowColor: '#2F9BFF', shadowOpacity: 0.9, shadowRadius: 8 },
