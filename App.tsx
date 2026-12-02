@@ -4017,7 +4017,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.voiceSafe}>
         <StatusBar style="light" />
-        <View style={[styles.voiceHome, { opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }]}>
+        <Animated.View style={[styles.voiceHome, { opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }]}>
           <View style={styles.voiceTopActions}>
             <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA"><Text style={styles.voiceIdentityMarkText}>✦</Text></View>
             <View style={styles.voiceBrand}>
@@ -4028,7 +4028,7 @@ export default function App() {
               </View>
             </View>
             <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} hitSlop={12} activeOpacity={0.78} accessibilityRole="button" accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
-          </View>
+          </Animated.View>
           <View style={styles.voiceOrbWrap}>
             <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} onPress={startListening} />
           </View>
@@ -4757,8 +4757,9 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
+      <Animated.View style={{ flex: 1, opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }}>
       <KeyboardAvoidingView
-        style={[styles.container, { opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }]}
+        style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.header}>
@@ -5290,6 +5291,7 @@ export default function App() {
         </View>
         <Text style={styles.footer}>{chatLoading ? 'جارٍ تحميل محادثتك…' : 'محادثتك محفوظة بخصوصية'}</Text>
       </KeyboardAvoidingView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
