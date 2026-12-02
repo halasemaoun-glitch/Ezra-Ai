@@ -2406,13 +2406,14 @@ export default function App() {
       return true;
     }
 
-    const appMatch = normalized.match(/(?:افتح(?:ي|لي)?|شغل(?:ي)?|ابدأ(?:ي)?|ادخل(?:ي)?|دخول|روح(?:ي)?|اذهب(?:ي)?|انتقل(?:ي)?|توجه(?:ي)?|open|launch|enter|go\s+to)\s+(?:على\s+|الى\s+|إلى\s+)?(?:تطبيق\s+)?([\p{L}0-9 ._-]{1,40})$/iu);
+    const appCommand = normalized.replace(/^(?:ممكن|بدي|اريد|لو\s+سمحت|من\s+فضلك)\s+/u, '');
+    const appMatch = appCommand.match(/(?:افتح(?:ي|لي)?|شغل(?:ي)?|ابدأ(?:ي)?|ادخل(?:ي)?|دخول|روح(?:ي)?|اذهب(?:ي)?|انتقل(?:ي)?|توجه(?:ي)?|open|launch|enter|go\s+to)\s+(?:(?:على|الى|إلى|لي)\s+)?(?:تطبيق\s+)?([\p{L}0-9 ._-]{1,40})$/iu);
     if (appMatch) {
       const requestedApp = appMatch[1].trim().replace(/^(?:على|الى|إلى)\s+/u, '').replace(/[.!؟?،,]+$/u, '').trim().toLowerCase();
       const aliases: Record<string, string> = {
-        'جيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'mail': 'Gmail',
+        'جيميل': 'Gmail', 'الجيميل': 'Gmail', 'جي ميل': 'Gmail', 'gmail': 'Gmail', 'email': 'Gmail', 'mail': 'Gmail',
         'البريد': 'Gmail', 'البريد الالكتروني': 'Gmail', 'ايميل': 'Gmail', 'الإيميل': 'Gmail',
-        'واتساب': 'WhatsApp', 'whatsapp': 'WhatsApp', 'يوتيوب': 'YouTube', 'youtube': 'YouTube', 'كروم': 'Chrome', 'chrome': 'Chrome',
+        'واتساب': 'WhatsApp', 'الواتساب': 'WhatsApp', 'whatsapp': 'WhatsApp', 'يوتيوب': 'YouTube', 'اليوتيوب': 'YouTube', 'youtube': 'YouTube', 'كروم': 'Chrome', 'chrome': 'Chrome',
         'انستغرام': 'Instagram', 'انستجرام': 'Instagram', 'انستا': 'Instagram', 'instagram': 'Instagram',
         'فيسبوك': 'Facebook', 'facebook': 'Facebook', 'ماسنجر': 'Messenger', 'messenger': 'Messenger',
         'تيك توك': 'TikTok', 'tiktok': 'TikTok', 'تيليجرام': 'Telegram', 'تلغرام': 'Telegram', 'تيليغرام': 'Telegram',
