@@ -3756,7 +3756,9 @@ export default function App() {
         <StatusBar style="light" />
         <View style={styles.voiceHome}>
           <View style={styles.voiceTopActions}>
-            <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA"><Text style={styles.voiceIdentityMarkText}>✦</Text></View>
+            <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA">
+              <View style={styles.voiceIdentityOrbOuter}><View style={styles.voiceIdentityOrbInner} /></View>
+            </View>
             <View style={styles.voiceBrand}>
               <Text style={styles.voiceBrandName}>EZRA</Text>
               <View style={styles.voiceBrandStatus}>
@@ -5029,8 +5031,10 @@ const styles = StyleSheet.create({
   orbCaption: { color: '#77717E', fontSize: 9, marginTop: 6 },
   voiceSafe: { flex: 1, backgroundColor: '#000000' },
   voiceTopActions: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  voiceIdentityMark: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#080808', borderWidth: 1, borderColor: '#303030' },
-  voiceIdentityMarkText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  voiceIdentityMark: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#080808', borderWidth: 1, borderColor: '#303030' },
+  voiceIdentityOrbOuter: { width: 21, height: 21, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#A9D9FF', shadowColor: '#62B8FF', shadowOpacity: 0.85, shadowRadius: 8, elevation: 5 },
+  voiceIdentityOrbInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFFFFF', opacity: 0.9 },
+
   voiceBrand: { alignItems: 'center', justifyContent: 'center', gap: 3 },
   voiceBrandName: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: 5 },
   voiceBrandStatus: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -5039,7 +5043,7 @@ const styles = StyleSheet.create({
   voiceBrandDotOffline: { backgroundColor: '#D66B78' },
   voiceBrandStatusText: { color: '#817583', fontSize: 7, letterSpacing: 1.7 },
   voiceTopButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: '#080808', borderWidth: 1, borderColor: '#303030' },
-  voiceTopButtonText: { color: '#FFFFFF', fontSize: 11 },
+  voiceTopButtonText: { color: '#FFFFFF', fontSize: 18, lineHeight: 22 },
   settingsBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.76)', justifyContent: 'flex-end' },
   settingsPanel: { height: '90%', maxHeight: '92%', flexShrink: 1, backgroundColor: colors.surface, borderTopLeftRadius: radius.panel, borderTopRightRadius: radius.panel, borderWidth: 1, borderColor: colors.border, padding: spacing.xxl, paddingBottom: spacing.lg },
   settingsScroll: { flex: 1, minHeight: 0 },
@@ -5070,7 +5074,7 @@ const styles = StyleSheet.create({
   voiceStateDotSpeaking: { backgroundColor: '#FF4FC3', shadowColor: '#FF4FC3', shadowOpacity: 0.9, shadowRadius: 8 },
   voiceStateDotRetrying: { backgroundColor: '#FF983D', shadowColor: '#FF983D', shadowOpacity: 0.9, shadowRadius: 8 },
   voiceStateDotReady: { backgroundColor: '#58D68D', shadowColor: '#58D68D', shadowOpacity: 0.9, shadowRadius: 8 },
-  voiceStateEnglish: { color: '#FFFFFF', fontSize: 15, lineHeight: 22, fontWeight: '800', letterSpacing: 2.1, textAlign: 'center' },
+  voiceStateEnglish: { color: '#FFFFFF', fontSize: 16, lineHeight: 24, fontWeight: '800', letterSpacing: 2.2, textAlign: 'center' },
   voiceStateArabic: { color: '#D8C2D5', fontSize: 20, lineHeight: 28, fontWeight: '500', textAlign: 'center' },
 
   voiceMicWrap: { width: 132, height: 132, alignItems: 'center', justifyContent: 'center' },
