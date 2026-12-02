@@ -5,6 +5,7 @@ import { EzraFontText as Text, EzraFontTextInput as EzraInput } from './EzraFont
 
 type Task = { id: string; title: string; due: string; done: boolean; category: string };
 const KEY = 'ezra:daily-planner:v1';
+const today = () => { const now = new Date(); const year = now.getFullYear(); const month = String(now.getMonth() + 1).padStart(2, '0'); const day = String(now.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; };
 
 export default function DailyPlanner() {
   const [tasks, setTasks] = useState<Task[]>([]);
