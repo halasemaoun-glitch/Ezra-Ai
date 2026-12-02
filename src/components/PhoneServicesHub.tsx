@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { EzraFontText as Text, EzraFontTextInput as EzraInput } from './EzraFont';
 
 type Place = { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number };
-type Weather = { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number; is_day: number };
+type Weather = { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number; is_day: number };\ntype PrayerTimes = { Fajr: string; Dhuhr: string; Asr: string; Maghrib: string; Isha: string };
 
 const weatherLabel = (code: number) => {
   if (code === 0) return 'سماء صافية';
@@ -21,11 +21,22 @@ const weatherLabel = (code: number) => {
 export default function PhoneServicesHub() {
   const [placeName, setPlaceName] = useState('موقعك الحالي');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [weather, setWeather] = useState<Weather | null>(null);
+  const [weather, setWeather] = useState<Weather | null>(null);\n  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState<Place[]>([]);
   const [searching, setSearching] = useState(false);
+
+  const loadPrayerTimes = async (latitude: number, longitude: number) => {
+    const now = new Date();
+    const date = String(now.getDate()).padStart(2, '0') + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + now.getFullYear();
+    const response = await fetch('https://api.aladhan.com/v1/timings/' + date + '?latitude=' + latitude + '&longitude=' + longitude + '&method=3');
+    if (!response.ok) throw new Error('prayer');
+    const result = await response.json();
+    const timings = result?.data?.timings;
+    if (!timings?.Fajr || !timings?.Dhuhr || !timings?.Asr || !timings?.Maghrib || !timings?.Isha) throw new Error('prayer');
+    setPrayerTimes({ Fajr: timings.Fajr, Dhuhr: timings.Dhuhr, Asr: timings.Asr, Maghrib: timings.Maghrib, Isha: timings.Isha });
+  };
 
   const loadWeather = async (latitude: number, longitude: number) => {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + latitude + '&longitude=' + longitude + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=auto';
@@ -50,7 +61,7 @@ export default function PhoneServicesHub() {
       const address = await Location.reverseGeocodeAsync({ latitude, longitude }).catch(() => []);
       const first = address[0];
       setPlaceName([first?.district || first?.city || first?.region, first?.country].filter(Boolean).join('، ') || 'موقعك الحالي');
-      await loadWeather(latitude, longitude);
+      await loadWeather(latitude, longitude);\n      await loadPrayerTimes(latitude, longitude).catch(() => setPrayerTimes(null));
     } catch {
       Alert.alert('تعذّر تحديد الموقع', 'تأكدي من تفعيل خدمة الموقع والاتصال بالإنترنت، ثم حاولي مجدداً.');
     } finally {
@@ -79,7 +90,7 @@ export default function PhoneServicesHub() {
     setBusy(true);
     setPlaceName([place.name, place.admin1, place.country].filter(Boolean).join('، '));
     setPlaces([]);
-    try { await loadWeather(place.latitude, place.longitude); }
+    try { await loadWeather(place.latitude, place.longitude); await loadPrayerTimes(place.latitude, place.longitude).catch(() => setPrayerTimes(null)); }
     catch { Alert.alert('الطقس غير متاح', 'تعذّر جلب الطقس لهذا المكان حالياً.'); }
     finally { setBusy(false); }
   };
@@ -128,6 +139,21 @@ export default function PhoneServicesHub() {
         <Text style={styles.source}>المصدر: Open-Meteo · توقعات الطقس</Text>
       </View>
 
+      <View style={styles.prayerCard}>
+        <Text style={styles.cardTitle}>مواقيت الصلاة اليوم</Text>
+        {prayerTimes ? (
+          <View style={styles.prayerGrid}>
+            {([{ key: 'Fajr', label: 'الفجر' }, { key: 'Dhuhr', label: 'الظهر' }, { key: 'Asr', label: 'العصر' }, { key: 'Maghrib', label: 'المغرب' }, { key: 'Isha', label: 'العشاء' }] as const).map(item => (
+              <View key={item.key} style={styles.prayerItem}>
+                <Text style={styles.prayerLabel}>{item.label}</Text>
+                <Text style={styles.prayerTime}>{prayerTimes[item.key]}</Text>
+              </View>
+            ))}
+          </View>
+        ) : <Text style={styles.muted}>حددي موقعك أو اختاري مدينة لعرض مواقيت اليوم.</Text>}
+        <Text style={styles.source}>الحساب: طريقة 3 · قد تختلف الدقائق عن توقيت المسجد المحلي، ويمكن مطابقتها مع الجهة الرسمية في منطقتك.</Text>
+      </View>
+
       <View style={styles.searchCard}>
         <Text style={styles.cardTitle}>ابحثي عن مدينة أو مكان</Text>
         <EzraInput value={query} onChangeText={setQuery} placeholder="مثلاً: وهران، الجزائر" placeholderTextColor="#778195" returnKeyType="search" onSubmitEditing={searchPlaces} style={styles.input}/>
@@ -173,6 +199,11 @@ const styles = {
   metrics: { flexDirection: 'row-reverse' as const, flexWrap: 'wrap' as const, justifyContent: 'space-between' as const, gap: 8, marginTop: 5 },
   metric: { color: '#D4DEEC', fontSize: 10 },
   source: { color: '#71839A', fontSize: 9, textAlign: 'right' as const, marginTop: 4 },
+  prayerCard: { padding: 15, borderRadius: 18, backgroundColor: '#1E1B12', borderWidth: 1, borderColor: '#B89A45', gap: 10 },
+  prayerGrid: { flexDirection: 'row-reverse' as const, flexWrap: 'wrap' as const, justifyContent: 'space-between' as const, gap: 9 },
+  prayerItem: { minWidth: '29%' as const, padding: 10, borderRadius: 12, backgroundColor: '#302817', alignItems: 'center' as const, gap: 5 },
+  prayerLabel: { color: '#E6D69A', fontSize: 10, fontWeight: '700' as const },
+  prayerTime: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' as const },
   searchCard: { padding: 15, borderRadius: 18, backgroundColor: '#17171D', borderWidth: 1, borderColor: '#55506D', gap: 10 },
   input: { minHeight: 45, borderRadius: 12, borderWidth: 1, borderColor: '#414052', backgroundColor: '#0D0D12', color: '#FFFFFF', paddingHorizontal: 12, textAlign: 'right' as const, writingDirection: 'rtl' as const },
   searchButton: { minHeight: 43, borderRadius: 12, backgroundColor: '#7960C8', alignItems: 'center' as const, justifyContent: 'center' as const },
