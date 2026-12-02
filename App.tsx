@@ -46,6 +46,7 @@ import PersonalFeaturesHub from './src/components/PersonalFeaturesHub';
 import DailyPlanner from './src/components/DailyPlanner';
 import PhoneServicesHub from './src/components/PhoneServicesHub';
 import RemindersHub from './src/components/RemindersHub';
+import DeviceCalendarHub from './src/components/DeviceCalendarHub';
 import { EzraButton, EzraTextField } from './src/components/DesignSystem';
 import { colors, motion, radius, spacing, typography, shadows } from './src/theme';
 import { ASSISTANT_MODE_OPTIONS, getAssistantModeGuidance, getAssistantModeSuggestions, type AssistantMode } from './src/modes/assistantModes';
@@ -3912,7 +3913,7 @@ function AppContent() {
                           <TouchableOpacity
                             key={item.title}
                             activeOpacity={0.82}
-                            onPress={() => item.title === 'المنظم اليومي والمهام' ? setSettingsSection('المنظم اليومي والمهام') : ['الموقع والطقس','الخرائط والأماكن القريبة'].includes(item.title) ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'أوقات الصلاة' ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'التذكيرات والإشعارات' ? setSettingsSection('التذكيرات والإشعارات') : Alert.alert(item.title, item.state + '. سنربط هذه الميزة ونتحقق من عملها قبل اعتبارها مفعّلة.')}
+                            onPress={() => item.title === 'المنظم اليومي والمهام' ? setSettingsSection('المنظم اليومي والمهام') : ['الموقع والطقس','الخرائط والأماكن القريبة'].includes(item.title) ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'أوقات الصلاة' ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'التقويم' ? setSettingsSection('التقويم') : item.title === 'تكامل Google' ? setSettingsSection('التقويم') : item.title === 'التذكيرات والإشعارات' ? setSettingsSection('التذكيرات والإشعارات') : Alert.alert(item.title, item.state + '. سنربط هذه الميزة ونتحقق من عملها قبل اعتبارها مفعّلة.')}
                             accessibilityRole="button"
                             accessibilityLabel={item.title}
                             style={{ minHeight: 82, borderRadius: 20, borderWidth: 1, borderColor: item.color + '44', backgroundColor: '#15171D', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
@@ -4322,6 +4323,8 @@ function AppContent() {
                     {Platform.OS !== 'android' ? <Text style={{ color: '#E5B7C8', fontSize: 11, textAlign: 'right' }}>أدوات التحكم هذه مخصصة لنظام Android. ستظل إعدادات التطبيق الأخرى متاحة.</Text> : null}
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة خصوصية: لا يطلب EZRA صلاحية CALL_PHONE أو SEND_SMS؛ الاتصال والرسائل يحتاجان مراجعتك داخل تطبيق الهاتف أو الرسائل. بعض اختصارات النظام قد تختلف حسب إصدار Android والشركة المصنّعة.</Text>
                   </View>
+                ) : settingsSection === 'التقويم' ? (
+                  <DeviceCalendarHub />
                 ) : settingsSection === 'التذكيرات والإشعارات' ? (
                   <RemindersHub />
                 ) : settingsSection === 'الموقع والطقس والخرائط' ? (
