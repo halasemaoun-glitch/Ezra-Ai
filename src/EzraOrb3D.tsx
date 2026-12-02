@@ -58,7 +58,9 @@ void main() {
   float farBloom = exp(-pow((radial - 1.035) * 4.6, 2.0));
   float haloBreath = 0.94 + 0.06 * sin(uTime * (uMode > 2.5 ? 4.0 : uMode > 1.5 ? 0.7 : 1.25));
   float auraAngle = atan(p.y, p.x);
-  vec3 rainbowGlow = hsvToRgb(fract(uTime * 0.50 + auraAngle / 6.28318));
+  float paletteStep = mod(floor(uTime / 2.0), 6.0);
+  float paletteHue = paletteStep / 6.0;
+  vec3 rainbowGlow = hsvToRgb(paletteHue);
   float lightRays = 0.5 + 0.5 * sin(auraAngle * 9.0 + uTime * 0.24);
   float rayMask = exp(-pow((radial - 0.99) * 2.4, 2.0));
   background += rainbowGlow * outerHaze * (0.20 + auraActivity * 0.15) * haloBreath;
@@ -103,7 +105,7 @@ void main() {
     float particleGlow = exp(-pow(length(p - orbitPoint) / particleSize, 2.0));
     float trailGlow = exp(-pow(length(p - trailPoint) / (particleSize * 0.48), 2.0)) * (1.0 - trailAlong) * 0.48;
     float twinkle = 0.72 + 0.28 * sin(uTime * (2.1 + mod(fi, 4.0)) + fi * 2.3);
-    vec3 particleColor = hsvToRgb(fract(uTime * 0.50 + fi * 0.071));
+    vec3 particleColor = hsvToRgb(fract(paletteHue + fi * 0.012));
     background += particleColor * (particleGlow + trailGlow) * twinkle * (0.20 + stateActivity * 0.34);
   }
 
@@ -183,7 +185,7 @@ void main() {
   float filamentB = sin(fluid.y * 21.0 - fluid.z * 15.0 + surfaceTime * 0.29);
   float microFilament = pow(max(0.0, filamentA * filamentB), 7.0);
 
-  float spectrumHue = fract(uTime * 0.50 + atan(surface.z, surface.x) / 6.28318 * 0.72 + surface.y * 0.13 + turbulence * 0.08);
+  float spectrumHue = fract(paletteHue + atan(surface.z, surface.x) / 6.28318 * 0.012 + surface.y * 0.004 + turbulence * 0.003);
   vec3 rainbowBody = hsvToRgb(spectrumHue);
   vec3 rainbowHighlight = hsvToRgb(fract(spectrumHue + 0.12));
   vec3 body = mix(rainbowBody, rainbowHighlight, 0.16 + fluidVein * 0.24 + cloud * 0.12);
