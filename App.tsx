@@ -4028,7 +4028,7 @@ export default function App() {
               </View>
             </View>
             <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} hitSlop={12} activeOpacity={0.78} accessibilityRole="button" accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
-          </Animated.View>
+          </View>
           <View style={styles.voiceOrbWrap}>
             <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} onPress={startListening} />
           </View>
@@ -4749,7 +4749,7 @@ export default function App() {
               </View>
             </View>
           </Modal>
-        </View>
+        </Animated.View>
       </SafeAreaView>
     );
   }
