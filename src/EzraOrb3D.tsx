@@ -58,7 +58,7 @@ void main() {
   float farBloom = exp(-pow((radial - 1.035) * 4.6, 2.0));
   float haloBreath = 0.94 + 0.06 * sin(uTime * (uMode > 2.5 ? 4.0 : uMode > 1.5 ? 0.7 : 1.25));
   float auraAngle = atan(p.y, p.x);
-  vec3 rainbowGlow = hsvToRgb(fract(uTime * 0.14 + auraAngle / 6.28318));
+  vec3 rainbowGlow = hsvToRgb(fract(uTime * 0.50 + auraAngle / 6.28318));
   float lightRays = 0.5 + 0.5 * sin(auraAngle * 9.0 + uTime * 0.24);
   float rayMask = exp(-pow((radial - 0.99) * 2.4, 2.0));
   background += rainbowGlow * outerHaze * (0.20 + auraActivity * 0.15) * haloBreath;
@@ -103,15 +103,19 @@ void main() {
     float particleGlow = exp(-pow(length(p - orbitPoint) / particleSize, 2.0));
     float trailGlow = exp(-pow(length(p - trailPoint) / (particleSize * 0.48), 2.0)) * (1.0 - trailAlong) * 0.48;
     float twinkle = 0.72 + 0.28 * sin(uTime * (2.1 + mod(fi, 4.0)) + fi * 2.3);
-    vec3 particleColor = hsvToRgb(fract(uTime * 0.14 + fi * 0.071));
+    vec3 particleColor = hsvToRgb(fract(uTime * 0.50 + fi * 0.071));
     background += particleColor * (particleGlow + trailGlow) * twinkle * (0.20 + stateActivity * 0.34);
   }
 
   vec3 rayOrigin = vec3(0.0, 0.0, 2.75);
   vec3 rayDirection = normalize(vec3(p * 1.02, -2.45));
-  float breathRate = uMode > 2.5 ? 2.7 : uMode > 1.5 ? 0.48 : 0.72;
-  float breath = sin(uTime * breathRate) * (0.006 + stateActivity * 0.006);
-  float radius = 0.91 + breath + uEnergy * 0.009;
+  float breathRate = uMode > 2.5 ? 2.7 : uMode > 1.5 ? 1.05 : uMode > 0.5 ? 1.65 : 1.15;
+  float breath = sin(uTime * breathRate) * (0.018 + stateActivity * 0.012);
+  float silhouetteAngle = atan(p.y, p.x);
+  float liquidContour = sin(silhouetteAngle * 2.0 + uTime * 1.35) * 0.020
+    + sin(silhouetteAngle * 3.0 - uTime * 0.92 + 1.1) * 0.012
+    + sin(silhouetteAngle * 5.0 + uTime * 0.68) * 0.006;
+  float radius = 0.91 + breath + liquidContour + uEnergy * 0.014;
   float b = dot(rayOrigin, rayDirection);
   float c = dot(rayOrigin, rayOrigin) - radius * radius;
   float discriminant = b * b - c;
@@ -159,9 +163,9 @@ void main() {
 
   // Surface currents use a different tempo for each state: calm at rest,
   // responsive while listening, deliberate while thinking, and vivid in speech.
-  float surfaceRate = uMode > 2.5 ? 0.58 : uMode > 1.5 ? 0.105 : uMode > 0.5 ? 0.28 + uEnergy * 0.42 : 0.19;
+  float surfaceRate = uMode > 2.5 ? 0.82 : uMode > 1.5 ? 0.38 : uMode > 0.5 ? 0.55 + uEnergy * 0.52 : 0.48;
   float surfaceTime = uTime * surfaceRate;
-  float surfaceWarp = uMode > 2.5 ? 1.22 : uMode > 1.5 ? 0.72 : uMode > 0.5 ? 0.92 + uEnergy * 0.34 : 0.78;
+  float surfaceWarp = uMode > 2.5 ? 1.42 : uMode > 1.5 ? 1.05 : uMode > 0.5 ? 1.18 + uEnergy * 0.42 : 1.12;
   float warp = sin(surface.x * 3.2 + surface.z * 2.7 + surfaceTime * 0.12) * 0.11 * surfaceWarp;
   vec3 fluid = surface + vec3(warp, warp * 0.7, -warp);
   float flowA = sin(fluid.x * 8.0 + fluid.y * 5.5 - fluid.z * 7.0 + surfaceTime * 0.34);
@@ -179,7 +183,7 @@ void main() {
   float filamentB = sin(fluid.y * 21.0 - fluid.z * 15.0 + surfaceTime * 0.29);
   float microFilament = pow(max(0.0, filamentA * filamentB), 7.0);
 
-  float spectrumHue = fract(uTime * 0.14 + atan(surface.z, surface.x) / 6.28318 * 0.72 + surface.y * 0.13 + turbulence * 0.08);
+  float spectrumHue = fract(uTime * 0.50 + atan(surface.z, surface.x) / 6.28318 * 0.72 + surface.y * 0.13 + turbulence * 0.08);
   vec3 rainbowBody = hsvToRgb(spectrumHue);
   vec3 rainbowHighlight = hsvToRgb(fract(spectrumHue + 0.12));
   vec3 body = mix(rainbowBody, rainbowHighlight, 0.16 + fluidVein * 0.24 + cloud * 0.12);
