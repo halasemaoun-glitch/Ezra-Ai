@@ -3,7 +3,7 @@ import { Alert, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 
-type Entry = { id: string; date: string; title: string; detail: string; value: number };
+type Entry = { id: string; date: string; title: string; detail: string; value: number; kind?: 'income' | 'expense' };
 type PersonalData = {
   mood: Entry[]; cycle: { lastPeriod: string; cycleDays: string; periodDays: string };
   money: Entry[]; habit: { name: string; startDate: string; reason: string; logs: Entry[] };
@@ -39,6 +39,7 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
   const [detail, setDetail] = useState('');
   const [value, setValue] = useState('');
   const [rating, setRating] = useState(3);
+  const [moneyType, setMoneyType] = useState<'income' | 'expense'>('expense');
   const [breathing, setBreathing] = useState(false);
   const [breathSeconds, setBreathSeconds] = useState(0);
   const [breathDuration, setBreathDuration] = useState(60);
@@ -90,7 +91,7 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
   const saveEntry = (kind: 'money' | 'foods' | 'workouts' | 'habitLogs') => {
     const numeric = Number(value.replace(',', '.'));
     if (!title.trim() || !Number.isFinite(numeric) || numeric < 0) { Alert.alert('بيانات ناقصة', 'أدخلي الاسم ورقماً صحيحاً أكبر من أو يساوي صفراً.'); return; }
-    addEntry(kind, { id: String(Date.now()), date: today(), title: title.trim(), detail: detail.trim(), value: numeric });
+    addEntry(kind, { id: String(Date.now()), date: today(), title: title.trim(), detail: detail.trim(), value: numeric, ...(kind === 'money' ? { kind: moneyType } : {}) });
   };
   const ask = (prompt: string) => onAskEzra?.(prompt);
   const sectionTitle = (value: string) => <Text style={styles.sectionTitle}>{value}</Text>;
@@ -201,9 +202,9 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
           {field('البيان', title, setTitle, 'مثلاً: مواصلات، طعام، راتب')}
           {field('المبلغ', value, setValue, '0.00', true)}
           {field('ملاحظة (اختياري)', detail, setDetail, 'تفاصيل إضافية')}
-          <View style={styles.chips}><Text style={styles.muted}>نوع العملية:</Text><TouchableOpacity onPress={() => setDetail('دخل')} style={styles.chip}><Text style={styles.entryTitle}>دخل</Text></TouchableOpacity><TouchableOpacity onPress={() => setDetail('مصروف')} style={styles.chip}><Text style={styles.entryTitle}>مصروف</Text></TouchableOpacity></View>
+          <View style={styles.chips}><Text style={styles.muted}>نوع العملية:</Text><TouchableOpacity onPress={() => setMoneyType('income')} style={[styles.chip, moneyType === 'income' && { borderColor: current?.color, backgroundColor: current?.tint }]}><Text style={styles.entryTitle}>دخل</Text></TouchableOpacity><TouchableOpacity onPress={() => setMoneyType('expense')} style={[styles.chip, moneyType === 'expense' && { borderColor: current?.color, backgroundColor: current?.tint }]}><Text style={styles.entryTitle}>مصروف</Text></TouchableOpacity></View>
           {saveButton('حفظ العملية', () => saveEntry('money'))}
-          <View style={styles.info}><Text style={styles.entryTitle}>إجمالي العمليات المسجلة اليوم</Text><Text style={styles.entryValue}>{data.money.filter(x => x.date === today()).reduce((s, x) => s + (x.detail === 'دخل' ? x.value : -x.value), 0).toFixed(2)}</Text></View>
+          <View style={styles.info}><Text style={styles.entryTitle}>إجمالي العمليات المسجلة اليوم</Text><Text style={styles.entryValue}>{data.money.filter(x => x.date === today()).reduce((s, x) => s + (x.kind === 'income' ? x.value : -x.value), 0).toFixed(2)}</Text></View>
           {sectionTitle('سجل العمليات')}
           {list(data.money, 'لم تسجلي عمليات بعد')}
         </>
