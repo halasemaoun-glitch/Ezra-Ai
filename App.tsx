@@ -3846,7 +3846,7 @@ function AppContent() {
                         accessibilityLabel="العودة إلى أقسام الإعدادات"
                       ><Text style={styles.historyCloseText}>›</Text></TouchableOpacity>
                     ) : null}
-                    <Text style={styles.historyTitle}>{settingsSection === null ? 'الإعدادات' : settingsSection === 'voice' ? 'إعدادات الصوت' : settingsSection}</Text>
+                    <Text style={styles.historyTitle}>{settingsSection === null ? 'الإعدادات' : settingsSection === 'voice' ? 'الصوت والاستماع' : settingsSection}</Text>
                   </View>
                   <TouchableOpacity style={styles.historyClose} onPress={() => { setSettingsVisible(false); setSettingsSection(null); }} accessibilityRole="button" accessibilityLabel="إغلاق الإعدادات"><Text style={styles.historyCloseText}>×</Text></TouchableOpacity>
                 </View>
@@ -3861,12 +3861,12 @@ function AppContent() {
                       <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>الأقسام السبعة</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
                         {([
-                          { id: 'companion', title: 'الصديق الشخصي', subtitle: 'شخصية EZRA وطريقة التواصل', icon: '✧', color: '#D8A6FF', tint: '#2B2038', target: 'الرفيق الشخصي' },
+                          { id: 'companion', title: 'الصديق الشخصي', subtitle: 'شخصية EZRA وطريقة التواصل', icon: '✧', color: '#D8A6FF', tint: '#2B2038', target: 'الصديق الشخصي وشخصية EZRA' },
                           { id: 'memory', title: 'الذاكرة', subtitle: 'ذكرياتك وتفضيلاتك', icon: '◉', color: '#8FC7FF', tint: '#1D2B3C', target: 'الذاكرة' },
                           { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك', icon: '▤', color: '#F2C17B', tint: '#382B1D', target: 'الملفات وقاعدة المعرفة' },
                           { id: 'voice', title: 'الصوت والاستماع', subtitle: 'الصوت والتفاعل السمعي', icon: '♫', color: '#FF9CCB', tint: '#3A2030', target: 'voice' },
                           { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'الأذونات وخدمات الجهاز', icon: '▣', color: '#75DCCB', tint: '#1B3532', target: 'التحكم بالهاتف' },
-                          { id: 'ai', title: 'الذكاء الاصطناعي والنموذج', subtitle: 'المزود والنموذج وأسلوب الرد', icon: '✦', color: '#F2D36F', tint: '#38331D', target: 'الذكاء الاصطناعي المتقدم' },
+                          { id: 'ai', title: 'الذكاء الاصطناعي والنموذج', subtitle: 'المزود والنموذج وأسلوب الرد', icon: '✦', color: '#F2D36F', tint: '#38331D', target: 'الذكاء الاصطناعي والنموذج' },
                           { id: 'personal', title: 'الميزات الشخصية', subtitle: 'العافية والمال والعادات واللياقة', icon: '♡', color: '#F28AB8', tint: '#3A2030', target: 'الميزات الشخصية' },
                         ] as const).map(item => (
                           <TouchableOpacity
@@ -3931,7 +3931,7 @@ function AppContent() {
                       <Text style={{ color: '#858B98', fontSize: 11, textAlign: 'center' }}>EZRA AI · إعداداتك وقدراتك في مكان واحد</Text>
                     </View>
                   </View>
-                ) : settingsSection === 'الرفيق الشخصي' ? (
+                ) : settingsSection === 'الصديق الشخصي وشخصية EZRA' ? (
                   <View style={{ gap: 16, paddingBottom: 22 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 6 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 17, fontWeight: '800', textAlign: 'right' }}>شخصية EZRA تبدأ من هنا</Text>
@@ -4314,7 +4314,7 @@ function AppContent() {
                     onSpeak={(text, id) => { void speak(text, id); }}
                     onAskEzra={prompt => { setMessage(prompt); setSettingsVisible(false); setSettingsSection(null); setVoiceHome(false); }}
                   />
-                ) : settingsSection === 'الذكاء الاصطناعي المتقدم' ? (
+                ) : settingsSection === 'الذكاء الاصطناعي والنموذج' ? (
                   <View style={{ gap: 16, paddingBottom: 24 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>خصصي طريقة استجابة EZRA</Text>
