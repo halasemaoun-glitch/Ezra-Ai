@@ -3,6 +3,19 @@ name: EZRA Android preview
 on:
   workflow_dispatch:
 
+  push:
+    branches:
+      - ezra/settings-illustrated-features
+    paths:
+      - '.github/workflows/eas-preview.yml'
+      - 'App.tsx'
+      - 'app.json'
+      - 'eas.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+      - 'app/**'
+
 jobs:
   build:
     runs-on: ubuntu-latest
