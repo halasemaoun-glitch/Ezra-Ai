@@ -4235,26 +4235,31 @@ function AppContent() {
                         } catch (error) {
                           Alert.alert('تعذّر فتح الإعدادات', String(error));
                         }
-                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#80516F' }}>
+                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11, borderWidth: 1, borderColor: item.color, backgroundColor: item.tint }}>
                         <Text style={{ color: '#E9B8D8', fontSize: 11, fontWeight: '700' }}>{phonePermissions.accessibility ? 'إدارة خدمة EZRA' : 'تفعيل خدمة EZRA في Android'}</Text>
                       </TouchableOpacity>
                     </View>
                     {([
-                      { key: 'contacts', title: 'جهات الاتصال', detail: 'للعثور على رقم جهة اتصال عند طلب الاتصال أو إرسال رسالة', permission: 'contacts' as const },
-                      { key: 'calls', title: 'إجراء المكالمات مباشرة', detail: 'للاتصال بجهة الاتصال فور طلبك دون فتح شاشة الاتصال', permission: 'calls' as const },
-                      { key: 'sms', title: 'إرسال الرسائل النصية مباشرة', detail: 'لإرسال SMS من شريحة الهاتف بعد تحديد المستلم ونص الرسالة', permission: 'sms' as const },
-                      { key: 'camera', title: 'الكاميرا والفلاش', detail: 'للتأكد من إذن التحكم بكشاف الهاتف فقط؛ لا يلتقط EZRA صورًا من هذا الاختصار', permission: 'camera' as const },
-                      { key: 'microphone', title: 'الميكروفون', detail: 'للتفاعل الصوتي والتعرّف على أوامرك', permission: 'microphone' as const },
-                      { key: 'notifications', title: 'الإشعارات', detail: 'لإظهار إشعار خدمة كلمة التنبيه على Android 13 وما بعده', permission: 'notifications' as const },
+                      { key: 'contacts', title: 'جهات الاتصال', detail: 'للعثور على رقم جهة اتصال عند طلب الاتصال أو إرسال رسالة', permission: 'contacts' as const, icon: '♙', color: '#62A8FF', tint: '#172A45' },
+                      { key: 'calls', title: 'المكالمات', detail: 'يفتح تطبيق الهاتف لتراجعي الاتصال وتؤكديه بنفسك', permission: 'calls' as const, icon: '☎', color: '#42D6B7', tint: '#10372F' },
+                      { key: 'sms', title: 'الرسائل', detail: 'يجهّز الرسالة في تطبيق الرسائل لتراجعيها وترسليها بنفسك', permission: 'sms' as const, icon: '✉', color: '#B59AFF', tint: '#29203F' },
+                      { key: 'camera', title: 'الكاميرا والفلاش', detail: 'للوصول إلى أدوات الكاميرا والفلاش المدعومة', permission: 'camera' as const, icon: '▣', color: '#F4B35D', tint: '#3A2A18' },
+                      { key: 'microphone', title: 'الميكروفون', detail: 'للتفاعل الصوتي والتعرّف على أوامرك', permission: 'microphone' as const, icon: '♫', color: '#F08DBD', tint: '#3A1F30' },
+                      { key: 'notifications', title: 'الإشعارات', detail: 'لإظهار إشعارات EZRA والتذكيرات على Android', permission: 'notifications' as const, icon: '♧', color: '#E8CF68', tint: '#38321A' },
                     ]).map(item => (
-                      <View key={item.key} style={{ padding: 13, borderRadius: 14, backgroundColor: '#1B151E', borderWidth: 1, borderColor: '#493747', gap: 9 }}>
+                      <View key={item.key} style={{ padding: 14, borderRadius: 18, backgroundColor: item.tint + '55', borderWidth: 1, borderColor: item.color + '77', gap: 10 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                          <View style={{ flex: 1, gap: 4 }}>
-                            <Text style={{ color: '#F5EAF2', fontSize: 13, fontWeight: '800', textAlign: 'right' }}>{item.title}</Text>
-                            <Text style={{ color: '#A99AA8', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>{item.detail}</Text>
+                          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, flex: 1 }}>
+                            <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ color: item.color, fontSize: 23, fontWeight: '900' }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ flex: 1, gap: 4 }}>
+                              <Text style={{ color: '#F5F7FC', fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>{item.detail}</Text>
+                            </View>
                           </View>
-                          <View style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 10, backgroundColor: phonePermissions[item.permission] ? '#20352C' : '#38202D' }}>
-                            <Text style={{ color: phonePermissions[item.permission] ? '#A9D7B9' : '#E5B7C8', fontSize: 10, fontWeight: '700' }}>{phonePermissions[item.permission] ? 'مسموح' : 'غير مسموح'}</Text>
+                          <View style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: phonePermissions[item.permission] ? '#153B32' : '#282B35', borderWidth: 1, borderColor: phonePermissions[item.permission] ? '#35C99F' : '#555D6C' }}>
+                            <Text style={{ color: phonePermissions[item.permission] ? '#64E0BD' : '#AAB2C0', fontSize: 10, fontWeight: '800' }}>{phonePermissions[item.permission] ? 'مسموح' : 'غير مسموح'}</Text>
                           </View>
                         </View>
                         <TouchableOpacity onPress={() => {
@@ -4264,7 +4269,7 @@ function AppContent() {
                             void requestPhonePermission(item.permission);
                           }
                         }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#80516F' }}>
-                          <Text style={{ color: '#E9B8D8', fontSize: 11, fontWeight: '700' }}>{phonePermissions[item.permission] ? 'إدارة الإذن في Android' : 'طلب الإذن'}</Text>
+                          <Text style={{ color: item.color, fontSize: 11, fontWeight: '800' }}>{phonePermissions[item.permission] ? 'إدارة الإذن في Android' : 'طلب الإذن'}</Text>
                         </TouchableOpacity>
                       </View>
                     ))}
