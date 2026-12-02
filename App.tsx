@@ -3994,7 +3994,7 @@ export default function App() {
                       <Text style={{ color: '#858B98', fontSize: 11, textAlign: 'center' }}>EZRA AI · إعداداتك وقدراتك في مكان واحد</Text>
                     </View>
                   </View>
-                 (
+                ) : settingsSection === 'الرفيق الشخصي' ? (
                   <View style={{ gap: 16, paddingBottom: 22 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 6 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 17, fontWeight: '800', textAlign: 'right' }}>شخصية EZRA تبدأ من هنا</Text>
