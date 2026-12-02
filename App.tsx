@@ -395,6 +395,23 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | null>(null);
+  const screenTransition = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      screenTransition.setValue(1);
+      return;
+    }
+    screenTransition.setValue(0.94);
+    const animation = Animated.timing(screenTransition, {
+      toValue: 1,
+      duration: 190,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [voiceHome, reduceMotion, screenTransition]);
   const [phonePermissions, setPhonePermissions] = useState({ contacts: false, camera: false, microphone: false, notifications: false, calls: false, sms: false, accessibility: false });
   const [phonePermissionsLoading, setPhonePermissionsLoading] = useState(false);
   const [phoneTorchEnabled, setPhoneTorchEnabled] = useState(false);
@@ -3999,7 +4016,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.voiceSafe}>
         <StatusBar style="light" />
-        <View style={styles.voiceHome}>
+        <View style={[styles.voiceHome, { opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }]}>
           <View style={styles.voiceTopActions}>
             <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA"><Text style={styles.voiceIdentityMarkText}>✦</Text></View>
             <View style={styles.voiceBrand}>
@@ -4009,7 +4026,7 @@ export default function App() {
                 <Text style={styles.voiceBrandStatusText}>{assistantConnection === 'online' ? 'متصل' : assistantConnection === 'offline' ? 'غير متصل' : 'EZRA AI'}</Text>
               </View>
             </View>
-            <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} hitSlop={12} activeOpacity={0.78} accessibilityRole="button" accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
           </View>
           <View style={styles.voiceOrbWrap}>
             <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} onPress={startListening} />
@@ -4053,8 +4070,8 @@ export default function App() {
           </View>
           <View style={styles.mainTabBar} accessibilityRole="tablist">
             <TouchableOpacity
-              activeOpacity={0.72}
-              hitSlop={6}
+              activeOpacity={0.82}
+              hitSlop={12}
               style={[styles.mainTab, !settingsVisible && styles.mainTabActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: !settingsVisible }}
@@ -4065,8 +4082,8 @@ export default function App() {
               <Text style={[styles.mainTabLabel, !settingsVisible && styles.mainTabLabelActive]}>الرئيسية</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              activeOpacity={0.72}
-              hitSlop={6}
+              activeOpacity={0.82}
+              hitSlop={12}
               style={styles.mainTab}
               accessibilityRole="tab"
               accessibilityState={{ selected: false }}
@@ -4077,8 +4094,8 @@ export default function App() {
               <Text style={styles.mainTabLabel}>المحادثة</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              activeOpacity={0.72}
-              hitSlop={6}
+              activeOpacity={0.82}
+              hitSlop={12}
               style={[styles.mainTab, settingsVisible && styles.mainTabActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: settingsVisible }}
@@ -4740,7 +4757,7 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
       <KeyboardAvoidingView
-        style={styles.container}
+        style={[styles.container, { opacity: screenTransition, transform: [{ translateY: screenTransition.interpolate({ inputRange: [0.94, 1], outputRange: [5, 0] }) }] }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.header}>
