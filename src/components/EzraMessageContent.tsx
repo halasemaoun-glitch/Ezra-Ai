@@ -7,7 +7,7 @@ type Props = { content: string; selectable?: boolean };
 function InlineText({ value, selectable = true }: { value: string; selectable?: boolean }) {
   const parts = value.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).filter(Boolean);
   return (
-    <Text selectable={selectable} style={styles.paragraphText}>
+    <Text selectable={selectable} style={[styles.paragraphText, /[\u0590-\u08FF]/.test(value) ? styles.rtlText : styles.ltrText]}>
       {parts.map((part, index) => {
         if (part.startsWith('**') && part.endsWith('**')) return <Text key={index} style={styles.bold}>{part.slice(2, -2)}</Text>;
         if (part.startsWith('*') && part.endsWith('*')) return <Text key={index} style={styles.italic}>{part.slice(1, -1)}</Text>;
@@ -123,13 +123,15 @@ export default function EzraMessageContent({ content, selectable = true }: Props
 const styles = {
   root: { gap: 9 } as const,
   paragraph: { width: '100%' as const },
-  paragraphText: { color: '#F1F3F8', fontSize: 15, lineHeight: 27, textAlign: 'right' as const, writingDirection: 'rtl' as const },
+  paragraphText: { color: '#F1F3F8', fontSize: 15, lineHeight: 27 },
+  rtlText: { textAlign: 'right' as const, writingDirection: 'rtl' as const },
+  ltrText: { textAlign: 'left' as const, writingDirection: 'ltr' as const },
   bold: { fontWeight: '800' as const, color: '#FFFFFF' },
   italic: { fontStyle: 'italic' as const, color: '#E1E6F4' },
   inlineCode: { color: '#A9C4FF', backgroundColor: '#20283A', fontSize: 13 },
-  heading1: { color: '#FFFFFF', fontSize: 19, lineHeight: 28, fontWeight: '800' as const, textAlign: 'right' as const, writingDirection: 'rtl' as const },
-  heading2: { color: '#F1F4FF', fontSize: 17, lineHeight: 26, fontWeight: '800' as const, textAlign: 'right' as const, writingDirection: 'rtl' as const },
-  heading3: { color: '#DDE5FA', fontSize: 15, lineHeight: 24, fontWeight: '700' as const, textAlign: 'right' as const, writingDirection: 'rtl' as const },
+  heading1: { color: '#FFFFFF', fontSize: 19, lineHeight: 28, fontWeight: '800' as const },
+  heading2: { color: '#F1F4FF', fontSize: 17, lineHeight: 26, fontWeight: '800' as const },
+  heading3: { color: '#DDE5FA', fontSize: 15, lineHeight: 24, fontWeight: '700' as const },
   list: { gap: 7, paddingHorizontal: 2 },
   listRow: { flexDirection: 'row-reverse' as const, alignItems: 'flex-start' as const, gap: 8 },
   listMarker: { color: '#8EACFF', fontSize: 15, lineHeight: 27, minWidth: 16, textAlign: 'center' as const },
