@@ -203,7 +203,7 @@ export function EzraIconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={4}
+      hitSlop={10}
       onPress={onPress}
       style={({ pressed }) => [{
         width: iconography.touchTarget,
