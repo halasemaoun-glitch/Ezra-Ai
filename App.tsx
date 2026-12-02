@@ -4719,7 +4719,7 @@ function AppContent() {
                 </View>
               </View>
               <TextInput
-                style={styles.memorySearchInput}
+                style={[styles.memorySearchInput, styles.historySearchInput]}
                 value={historySearch}
                 onChangeText={setHistorySearch}
                 placeholder="ابحث في المحادثات…"
@@ -5175,20 +5175,28 @@ const styles = StyleSheet.create({
   historyPanel: { height: '82%', backgroundColor: '#090B10', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#28334A', paddingHorizontal: 18, paddingTop: 20, paddingBottom: 28 },
   historyHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   historyHeadingWrap: { alignItems: 'flex-end', flex: 1 },
-  historyTitle: { color: '#F5F0F5', fontSize: 19, fontWeight: '700' },
-  historySubtitle: { color: '#918B98', fontSize: 11, marginTop: 5 },
-  historyClose: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#29212B', alignItems: 'center', justifyContent: 'center' },
-  historyCloseText: { color: '#E7B9D8', fontSize: 25, lineHeight: 28 },
-  historyEmpty: { color: '#A69BAA', textAlign: 'center', marginTop: 45, fontSize: 13 },
+  historyTitle: { color: '#FFFFFF', fontSize: 19, fontWeight: '800' },
+  historySearchInput: { backgroundColor: '#111722', borderColor: '#2E3B55', color: '#FFFFFF' },
+
+  historySubtitle: { color: '#9299A8', fontSize: 11, marginTop: 5 },
+
+  historyClose: { width: 36, height: 36, borderRadius: 13, backgroundColor: '#17233D', borderWidth: 1, borderColor: '#344B79', alignItems: 'center', justifyContent: 'center' },
+
+  historyCloseText: { color: '#AFC5FF', fontSize: 25, lineHeight: 28 },
+
+  historyEmpty: { color: '#A3ADBF', textAlign: 'center', marginTop: 45, fontSize: 13 },
+
   historyItem: { padding: 15, marginBottom: 9, borderRadius: 16, backgroundColor: '#121722', borderWidth: 1, borderColor: '#273247' },
   historyItemRow: { flexDirection: 'row-reverse', alignItems: 'stretch', gap: 8, marginBottom: 9 },
   historyItemOpen: { flex: 1, marginBottom: 0 },
   historyDeleteButton: { paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center', borderRadius: 12, backgroundColor: '#38252B', borderWidth: 1, borderColor: '#63404B' },
   historyDeleteText: { color: '#E7B9D8', fontSize: 10, fontWeight: '600' },
   historyItemActive: { borderColor: '#6487E8', backgroundColor: '#19243A' },
-  historyDate: { color: '#A98BA5', fontSize: 10, textAlign: 'right', marginBottom: 7 },
+  historyDate: { color: '#8FA6D8', fontSize: 10, textAlign: 'right', marginBottom: 7 },
+
   historyItemTitle: { color: '#F1ECF2', fontSize: 13, lineHeight: 20, textAlign: 'right' },
-  historyCurrent: { color: '#D5A9CC', fontSize: 10, textAlign: 'right', marginTop: 7 },
+  historyCurrent: { color: '#AFC5FF', fontSize: 10, textAlign: 'right', marginTop: 7 },
+
   memoryPanel: { height: '88%', backgroundColor: '#15131A', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: '#493849', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 },
   memoryNotice: { color: '#A69BAA', fontSize: 11, lineHeight: 18, textAlign: 'right', marginBottom: 10 },
   memoryInput: { minHeight: 76, maxHeight: 120, color: '#F5F0F5', backgroundColor: '#211F27', borderWidth: 1, borderColor: '#493849', borderRadius: 13, padding: 12, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl', fontSize: 12 },
@@ -5254,10 +5262,14 @@ const styles = StyleSheet.create({
   rtlMessageText: { textAlign: 'right', writingDirection: 'rtl' },
   ltrMessageText: { textAlign: 'left', writingDirection: 'ltr' },
   messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 3, marginLeft: 2 },
-  speakButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
-  speakText: { color: '#D9A4C2', fontSize: 11, fontWeight: '600' },
-  copyButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
-  copyButtonText: { color: '#D9A4C2', fontSize: 11, fontWeight: '600' },
+  speakButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(89,130,232,0.10)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.25)' },
+
+  speakText: { color: '#AFC5FF', fontSize: 11, fontWeight: '600' },
+
+  copyButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(89,130,232,0.10)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.25)' },
+
+  copyButtonText: { color: '#AFC5FF', fontSize: 11, fontWeight: '600' },
+
   messageAttachment: { gap: 7, marginTop: 9, maxWidth: '100%' },
   messageImagePreview: { width: 184, height: 132, borderRadius: 12, backgroundColor: '#211923' },
   attachmentChip: {
@@ -5270,7 +5282,8 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   attachmentDetails: { flex: 1, minWidth: 0, gap: 2 },
-  attachmentIcon: { color: '#D5A9CC', fontSize: 17 },
+  attachmentIcon: { color: '#AFC5FF', fontSize: 17 },
+
   attachmentName: { color: '#E8DCE8', fontSize: 11, maxWidth: 190 },
   attachmentSize: { color: '#A995A8', fontSize: 9 },
   pendingImagePreview: { width: 58, height: 58, borderRadius: 9, backgroundColor: '#302331' },
@@ -5322,8 +5335,10 @@ const styles = StyleSheet.create({
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 18, paddingVertical: 8 },
   typingBubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#151C2B', borderWidth: 1, borderColor: '#354A78' },
   typingText: { color: '#AFC3FF', fontSize: 12 },
-  composerAction: { width: 36, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(213,169,204,0.08)' },
-  attachText: { color: '#D8A7C2', fontSize: 25, lineHeight: 29, fontWeight: '400' },
+  composerAction: { width: 36, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(89,130,232,0.12)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.22)' },
+
+  attachText: { color: '#AFC5FF', fontSize: 25, lineHeight: 29, fontWeight: '400' },
+
   input: { flex: 1, minWidth: 0, color: '#F7F8FC', ...typography.input, minHeight: 44, maxHeight: 112, paddingHorizontal: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, textAlignVertical: 'center' }, 
   rtlInput: { textAlign: 'right', writingDirection: 'rtl' },
   ltrInput: { textAlign: 'left', writingDirection: 'ltr' },
@@ -5331,7 +5346,8 @@ const styles = StyleSheet.create({
   voiceButtonActive: { backgroundColor: '#B82E83', borderWidth: 1, borderColor: '#FF9AD8', shadowColor: '#FF4DB8', shadowOpacity: 0.82, shadowRadius: 16, elevation: 10 }, 
   voiceIcon: { color: '#FFFFFF', fontSize: 23, lineHeight: 28, fontWeight: '600', textAlign: 'center' }, 
   clearInputButton: { width: 25, height: 30, alignItems: 'center', justifyContent: 'center' },
-  clearInputText: { color: '#A995A8', fontSize: 21, lineHeight: 24 },
+  clearInputText: { color: '#929DB2', fontSize: 21, lineHeight: 24 },
+
   sendButton: {
     width: 44,
     height: 44,
