@@ -20,7 +20,10 @@
       },
       "package": "com.halasemaoun.ezra",
       "versionCode": 1,
-      "permissions": ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+      "permissions": [
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "plugins": [
       [
@@ -38,7 +41,13 @@
         }
       ],
       "./plugins/withEzraWakeWord",
-      "react-native-quick-crypto"
+      "react-native-quick-crypto",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "يسمح EZRA باستخدام موقعك أثناء استعمال التطبيق لعرض الطقس والأماكن القريبة وفتح الخرائط."
+        }
+      ]
     ],
     "extra": {
       "eas": {
