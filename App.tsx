@@ -4243,8 +4243,6 @@ function AppContent() {
                     </View>
                     {([
                       { key: 'contacts', title: 'جهات الاتصال', detail: 'للعثور على رقم جهة اتصال عند طلب الاتصال أو إرسال رسالة', permission: 'contacts' as const, icon: '♙', color: '#62A8FF', tint: '#172A45' },
-                      { key: 'calls', title: 'المكالمات', detail: 'يفتح تطبيق الهاتف لتراجعي الاتصال وتؤكديه بنفسك', permission: 'calls' as const, icon: '☎', color: '#42D6B7', tint: '#10372F' },
-                      { key: 'sms', title: 'الرسائل', detail: 'يجهّز الرسالة في تطبيق الرسائل لتراجعيها وترسليها بنفسك', permission: 'sms' as const, icon: '✉', color: '#B59AFF', tint: '#29203F' },
                       { key: 'camera', title: 'الكاميرا والفلاش', detail: 'للوصول إلى أدوات الكاميرا والفلاش المدعومة', permission: 'camera' as const, icon: '▣', color: '#F4B35D', tint: '#3A2A18' },
                       { key: 'microphone', title: 'الميكروفون', detail: 'للتفاعل الصوتي والتعرّف على أوامرك', permission: 'microphone' as const, icon: '♫', color: '#F08DBD', tint: '#3A1F30' },
                       { key: 'notifications', title: 'الإشعارات', detail: 'لإظهار إشعارات EZRA والتذكيرات على Android', permission: 'notifications' as const, icon: '♧', color: '#E8CF68', tint: '#38321A' },
@@ -4275,6 +4273,18 @@ function AppContent() {
                         </TouchableOpacity>
                       </View>
                     ))}
+                    <View style={{ flexDirection: 'row-reverse', gap: 9 }}>
+                      <View style={{ flex: 1, padding: 12, borderRadius: 15, backgroundColor: '#10372F', borderWidth: 1, borderColor: '#42D6B7' }}>
+                        <Text style={{ color: '#42D6B7', fontSize: 20, textAlign: 'right' }}>☎</Text>
+                        <Text style={{ color: '#F5F7FC', fontSize: 12, fontWeight: '800', textAlign: 'right' }}>المكالمات</Text>
+                        <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>يفتح تطبيق الهاتف لتراجعي الاتصال وتؤكديه. لا يحتاج إذن اتصال مباشر.</Text>
+                      </View>
+                      <View style={{ flex: 1, padding: 12, borderRadius: 15, backgroundColor: '#29203F', borderWidth: 1, borderColor: '#B59AFF' }}>
+                        <Text style={{ color: '#B59AFF', fontSize: 20, textAlign: 'right' }}>✉</Text>
+                        <Text style={{ color: '#F5F7FC', fontSize: 12, fontWeight: '800', textAlign: 'right' }}>الرسائل</Text>
+                        <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>يجهّز الرسالة لتراجعيها وترسليها. لا يحتاج إذن SMS مباشر.</Text>
+                      </View>
+                    </View>
                     <View style={{ padding: 14, borderRadius: 14, backgroundColor: '#1B151E', borderWidth: 1, borderColor: '#493747', gap: 7 }}>
                       <Text style={{ color: '#F2D9E9', fontSize: 13, fontWeight: '800', textAlign: 'right' }}>جرّبي هذه الأوامر الصوتية</Text>
                       <Text style={{ color: '#B9AAB7', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>«اتصل بأمي» · «أرسل رسالة إلى سارة تقول وصلت» · «اضبط منبه الساعة 7 صباحًا» · «شغّل الفلاش» · «ارفع صوت الوسائط» · «افتح إعدادات Wi-Fi» · «اضغط على بحث» · «انزل للأسفل» · «ارجع»</Text>
