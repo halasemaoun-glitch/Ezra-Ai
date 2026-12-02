@@ -3918,54 +3918,83 @@ export default function App() {
                 </View>
                 <ScrollView style={styles.settingsScroll} contentContainerStyle={styles.settingsScrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 {settingsSection === null ? (
-                  <View style={{ gap: 14, paddingBottom: 18 }}>
-                    <View style={{ paddingHorizontal: 4, paddingTop: 4, paddingBottom: 8 }}>
-                      <Text style={{ color: '#F4D9EA', fontSize: 23, fontWeight: '800', textAlign: 'right' }}>اجعلي EZRA على طريقتك</Text>
-                      <Text style={{ color: '#A99AA8', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 5 }}>خصصي رفيقك، ذاكرتك، صوته، ومعرفته وصلاحيات هاتفك من مكان واحد.</Text>
+                  <View style={{ gap: 20, paddingBottom: 24 }}>
+                    <View style={{ paddingHorizontal: 4, paddingTop: 6, paddingBottom: 2 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 26, fontWeight: '900', textAlign: 'right' }}>إعدادات EZRA</Text>
+                      <Text style={{ color: '#A7AAB4', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 6 }}>مساحة أنيقة لتخصيص رفيقك وإدارة قدراته.</Text>
                     </View>
-                    {([
-                      { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'شخصية EZRA وطريقة تواصله وتفضيلاتك', icon: '✧', color: '#D58AB8' },
-                      { id: 'memory', title: 'الذاكرة', subtitle: 'الذكريات والمعلومات التي يحتفظ بها EZRA', icon: '◈', color: '#B58BE4' },
-                      { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك ومصادر المعرفة', icon: '▤', color: '#C58DBB' },
-                      { id: 'voice', title: 'الصوت', subtitle: 'الصوت الرجالي وHabibi واللهجة والاستماع', icon: '♫', color: '#E49BC6' },
-                      { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'إدارة صلاحيات Android لكل ميزة بشكل مستقل', icon: '▣', color: '#B58BE4' },
-                      { id: 'ai', title: 'الذكاء الاصطناعي المتقدم', subtitle: 'النموذج ومزوّد الخدمة وأسلوب الرد', icon: '✦', color: '#D58AB8' },
-                    ] as const).map(item => (
-                      <TouchableOpacity
-                        key={item.id}
-                        activeOpacity={0.82}
-                        onPress={() => setSettingsSection(item.id === 'voice' ? 'voice' : item.title)}
-                        accessibilityRole="button"
-                        accessibilityLabel={item.title}
-                        accessibilityHint={item.id === 'voice' ? 'فتح إعدادات الصوت الحالية' : 'فتح هذا القسم'}
-                        style={{
-                          minHeight: 88,
-                          borderRadius: radius.lg,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          backgroundColor: colors.surface,
-                          paddingHorizontal: spacing.lg,
-                          paddingVertical: spacing.md,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 14,
-                        }}
-                      >
-                        <View style={{ width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.borderStrong }}>
-                          <Text style={{ color: item.color, fontSize: 25, fontWeight: '700' }}>{item.icon}</Text>
-                        </View>
-                        <View style={{ flex: 1, gap: 5 }}>
-                          <Text style={{ color: '#F5EAF2', fontSize: 15, fontWeight: '800', textAlign: 'right' }}>{item.title}</Text>
-                          <Text style={{ color: '#A99AA8', fontSize: 11, lineHeight: 17, textAlign: 'right' }}>{item.subtitle}</Text>
-                        </View>
-                        <Text style={{ color: '#C58DBB', fontSize: 25 }}>‹</Text>
-                      </TouchableOpacity>
-                    ))}
-                    <View style={{ borderTopWidth: 1, borderTopColor: '#382735', paddingTop: 14, paddingHorizontal: 4 }}>
-                      <Text style={{ color: '#847583', fontSize: 11, textAlign: 'center' }}>EZRA AI · مساحة واحدة لتخصيص تجربتك</Text>
+                    <View style={{ gap: 12 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>تخصيص EZRA</Text>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+                        {([
+                          { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'الشخصية وطريقة التواصل', icon: '🪄', color: '#D8A6FF', tint: '#2B2038' },
+                          { id: 'memory', title: 'الذاكرة', subtitle: 'ذكرياتك وتفضيلاتك', icon: '🧠', color: '#8FC7FF', tint: '#1D2B3C' },
+                          { id: 'files', title: 'الملفات والمعرفة', subtitle: 'مكتبتك ومستنداتك', icon: '📚', color: '#F2C17B', tint: '#382B1D' },
+                          { id: 'voice', title: 'الصوت', subtitle: 'الصوت والاستماع', icon: '🎙️', color: '#FF9CCB', tint: '#3A2030' },
+                          { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'الأوامر والأذونات', icon: '📱', color: '#75DCCB', tint: '#1B3532' },
+                          { id: 'ai', title: 'الذكاء الاصطناعي', subtitle: 'النموذج وأسلوب الرد', icon: '✨', color: '#F2D36F', tint: '#38331D' },
+                        ] as const).map(item => (
+                          <TouchableOpacity
+                            key={item.id}
+                            activeOpacity={0.86}
+                            onPress={() => setSettingsSection(item.id === 'voice' ? 'voice' : item.title === 'الملفات والمعرفة' ? 'الملفات وقاعدة المعرفة' : item.title === 'الذكاء الاصطناعي' ? 'الذكاء الاصطناعي المتقدم' : item.title)}
+                            accessibilityRole="button"
+                            accessibilityLabel={item.title}
+                            style={{ width: '48.5%', minHeight: 142, borderRadius: 22, borderWidth: 1, borderColor: item.color + '55', backgroundColor: '#15171D', padding: 14, justifyContent: 'space-between' }}
+                          >
+                            <View style={{ width: 52, height: 52, borderRadius: 17, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ fontSize: 29 }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ gap: 5 }}>
+                              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A7AAB4', fontSize: 11, lineHeight: 16, textAlign: 'right' }}>{item.subtitle}</Text>
+                            </View>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                    <View style={{ gap: 12 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>الميزات</Text>
+                        <Text style={{ color: '#9297A4', fontSize: 11 }}>قدرات EZRA الإضافية</Text>
+                      </View>
+                      <View style={{ gap: 10 }}>
+                        {([
+                          { title: 'الموقع والطقس', subtitle: 'الطقس والأماكن القريبة وفتح الخرائط', icon: '📍', color: '#64D7C4', tint: '#183631', state: 'ضمن خطة الربط' },
+                          { title: 'تكامل Google', subtitle: 'Gmail · Calendar · Drive · Maps والخدمات المتاحة', icon: '🌐', color: '#8CB8FF', tint: '#1C2B43', state: 'يتطلب ربط الحساب' },
+                          { title: 'التقويم', subtitle: 'قراءة المواعيد وإضافة الفعاليات', icon: '🗓️', color: '#B9A0FF', tint: '#2A2140', state: 'يتطلب ربط التقويم' },
+                          { title: 'بحث الإنترنت', subtitle: 'الأخبار الحية والمعلومات مع المصادر', icon: '🔎', color: '#F2C17B', tint: '#382B1D', state: 'ضمن خطة الربط' },
+                          { title: 'التذكيرات والإشعارات', subtitle: 'ذكّرني بعد ساعة بموعد أو مهمة', icon: '🔔', color: '#FF9CCB', tint: '#3A2030', state: 'إعداد الإشعارات لاحقًا' },
+                          { title: 'أوقات الصلاة', subtitle: 'مواقيت الصلاة وتنبيهات اختيارية', icon: '🌙', color: '#75DCCB', tint: '#1B3532', state: 'ضمن خطة الربط' },
+                          { title: 'الترجمة الفورية', subtitle: 'ترجمة النصوص والمحادثات', icon: '🌍', color: '#F0A5A5', tint: '#3A2225', state: 'ضمن خطة التطوير' },
+                          { title: 'ملخص يومي', subtitle: 'مواعيدك وتذكيراتك وخطة يومك', icon: '☀️', color: '#E7D477', tint: '#37321D', state: 'ضمن خطة التطوير' },
+                        ] as const).map(item => (
+                          <TouchableOpacity
+                            key={item.title}
+                            activeOpacity={0.82}
+                            onPress={() => Alert.alert(item.title, item.state + '. سنربط هذه الميزة ونتحقق من عملها قبل اعتبارها مفعّلة.')}
+                            accessibilityRole="button"
+                            accessibilityLabel={item.title}
+                            style={{ minHeight: 82, borderRadius: 20, borderWidth: 1, borderColor: item.color + '44', backgroundColor: '#15171D', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                          >
+                            <View style={{ width: 52, height: 52, borderRadius: 17, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ fontSize: 27 }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ flex: 1, gap: 5 }}>
+                              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A7AAB4', fontSize: 11, lineHeight: 16, textAlign: 'right' }}>{item.subtitle}</Text>
+                              <Text style={{ color: item.color, fontSize: 10, fontWeight: '800', textAlign: 'right' }}>{item.state}</Text>
+                            </View>
+                            <Text style={{ color: '#858B98', fontSize: 23 }}>‹</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#292D36', paddingTop: 14, paddingHorizontal: 4 }}>
+                      <Text style={{ color: '#858B98', fontSize: 11, textAlign: 'center' }}>EZRA AI · إعداداتك وقدراتك في مكان واحد</Text>
                     </View>
                   </View>
-                ) : settingsSection === 'الرفيق الشخصي' ? (
+                 (
                   <View style={{ gap: 16, paddingBottom: 22 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 6 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 17, fontWeight: '800', textAlign: 'right' }}>شخصية EZRA تبدأ من هنا</Text>
