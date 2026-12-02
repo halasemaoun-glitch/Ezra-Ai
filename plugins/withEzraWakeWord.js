@@ -16,7 +16,7 @@ const PERMISSIONS = [
 ];
 
 module.exports = function withEzraWakeWord(config) {
-  return withAndroidManifest(config, config => {
+  config = withAndroidManifest(config, config => {
     const manifest = config.modResults.manifest;
     manifest["uses-permission"] = manifest["uses-permission"] || [];
     for (const permission of PERMISSIONS) {
