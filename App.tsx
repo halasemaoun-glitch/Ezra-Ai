@@ -328,17 +328,12 @@ function EzraOrb({ status, voiceLevel = 0, onPress }: { status: string; voiceLev
   const caption = listening ? 'أنا أسمعك… خذ وقتك' : thinking ? 'أرتّب أفكاري لأجيبك' : speaking ? 'أنا معك، ويمكنك مقاطعتي' : 'أنا هنا عندما تحتاجني';
   return (
     <View style={styles.orbSection}>
-      <TouchableOpacity
-        activeOpacity={0.94}
-        onPress={onPress}
-        disabled={!onPress}
-        accessibilityRole={onPress ? 'button' : undefined}
-        accessibilityLabel="اضغط على كرة EZRA لبدء التحدث"
+      <View
+        style={[styles.orbStage, { width: stageSize, height: stageSize }]}
+        accessibilityLabel="كرة EZRA التفاعلية؛ المحادثة الصوتية تعمل تلقائيًا"
       >
-        <View style={[styles.orbStage, { width: stageSize, height: stageSize }]}>
-          <EzraOrb3D status={status} level={listening ? voiceLevel : 0} />
-        </View>
-      </TouchableOpacity>
+        <EzraOrb3D status={status} level={listening ? voiceLevel : 0} />
+      </View>
       <View style={[styles.orbStatusPill, active && styles.orbStatusPillActive]}>
         <View style={[styles.orbStatusDot, active && styles.orbStatusDotActive]} />
         <Text style={styles.orbStatus} accessibilityLiveRegion="polite">{status}</Text>
@@ -1089,11 +1084,10 @@ export default function App() {
       micSensitivityRef.current = restoredMicSensitivity;
       setMicSensitivity(restoredMicSensitivity);
       AsyncStorage.removeItem('ezra:recognitionLanguage').catch(() => {});
-      if (savedAutoListen !== null) {
-        const enabled = savedAutoListen === 'true';
-        autoListenRef.current = enabled;
-        setAutoListen(enabled);
-      }
+      // EZRA's voice home is hands-free by design.
+      autoListenRef.current = true;
+      setAutoListen(true);
+      AsyncStorage.setItem('ezra:autoListen', 'true').catch(() => {});
       if (savedAutoSpeak !== null) setAutoSpeak(savedAutoSpeak === 'true');
       if (savedRate) {
         const parsed = Number(savedRate);
@@ -1815,12 +1809,16 @@ export default function App() {
         interruptVoiceFramesRef.current = 0;
         Speech.stop();
         activeSpokenTextRef.current = '';
-
-        activeHabibiSpeechRef.current = null;
+        try { customVoicePlayerRef.current?.pause(); customVoicePlayerRef.current?.remove(); } catch {}
+        customVoicePlayerRef.current = null;
+        if (customVoiceFileRef.current) FileSystem.deleteAsync(customVoiceFileRef.current, { idempotent: true }).catch(() => {});
+        customVoiceFileRef.current = null;
+        activeSupertonicSpeechRef.current = null;
         void Promise.all([
-
           EzraHabibiTts?.stopAudio().catch(() => {}),
+          EzraSupertonic3?.stopAudio().catch(() => {}),
         ]);
+        activeHabibiSpeechRef.current = null;
         setSpeakingMessageId(null);
         setVoiceLevel(0);
       }
@@ -1968,14 +1966,31 @@ export default function App() {
   // Gemini Live keeps its native microphone stream open continuously and does not use this recognizer.
 
   useEffect(() => {
+    // The voice home is hands-free: keep automatic listening enabled while visible.
+    // Leaving the screen or backgrounding the app releases the microphone.
+    if (!voicePrefsLoaded || !appIsActive || !session || !voiceHome || backgroundWakeEnabled) return;
+    if (!autoListen) {
+      autoListenRef.current = true;
+      setAutoListen(true);
+      AsyncStorage.setItem('ezra:autoListen', 'true').catch(() => {});
+    }
+  }, [voicePrefsLoaded, appIsActive, session?.user.id, voiceHome, autoListen, backgroundWakeEnabled]);
+
+  useEffect(() => {
     // Wait until persisted voice preferences are restored before opening the microphone.
-    // This prevents the default-on state from briefly overriding a user's saved opt-out.
     if (!voicePrefsLoaded || !appIsActive || !session || !voiceHome || !autoListen || backgroundWakeEnabled || isListening || sending || speakingMessageId || chatLoading) return;
-    // Android speech services need a short release interval after `no-speech`/`end`.
-    // Avoid immediately reopening a recognizer that is still tearing down its prior session.
+    // Android speech services need a short release interval after a recognition session ends.
     const timer = setTimeout(() => beginListening(), voiceRetrying ? 1500 : 750);
     return () => clearTimeout(timer);
   }, [voicePrefsLoaded, appIsActive, session?.user.id, voiceHome, autoListen, backgroundWakeEnabled, responseLanguage, isListening, sending, speakingMessageId, chatLoading, voiceRetrying, arabicRecognitionFallback]);
+
+  useEffect(() => {
+    // Keep the existing EZRA voice engine unchanged, but reopen speech recognition
+    // while it speaks so a real user interruption can stop playback immediately.
+    if (!voicePrefsLoaded || !appIsActive || !session || !voiceHome || !autoListen || backgroundWakeEnabled || !speakingMessageId || isListening || sending || chatLoading || liveVoiceSessionRef.current) return;
+    const timer = setTimeout(() => beginListening(true), 450);
+    return () => clearTimeout(timer);
+  }, [voicePrefsLoaded, appIsActive, session?.user.id, voiceHome, autoListen, backgroundWakeEnabled, speakingMessageId, isListening, sending, chatLoading]);
 
   useEffect(() => {
     if (!appIsActive || !voiceHome || !autoListen || backgroundWakeEnabled || !voiceTurnInProgressRef.current || !voiceRequestStartedRef.current || sending || speakingMessageId || isListening) return;
@@ -3983,9 +3998,11 @@ export default function App() {
     const liveAssistantSpeaking = !!liveVoiceSessionRef.current && !!speakingMessageId;
     const voiceStatus = liveAssistantSpeaking
       ? 'إزرا يتحدث'
-      : isListening
-        ? 'إزرا يستمع'
-        : voiceRetrying
+      : speakingMessageId && isListening
+        ? 'إزرا يتحدث ويستمع إليك'
+        : isListening
+          ? 'إزرا يستمع'
+          : voiceRetrying
           ? (voiceRetryMessage || 'أعيد الاتصال بالصوت…')
           : speakingMessageId
             ? 'إزرا يتحدث'
@@ -3994,9 +4011,11 @@ export default function App() {
               : 'أنا هنا';
     const voiceStatusEnglish = liveAssistantSpeaking
       ? 'Ezra is Speaking'
-      : isListening
-        ? 'Ezra is Listening'
-        : voiceRetrying
+      : speakingMessageId && isListening
+        ? 'Ezra is speaking and listening'
+        : isListening
+          ? 'Ezra is Listening'
+          : voiceRetrying
           ? 'Reconnecting…'
           : speakingMessageId
             ? 'Ezra is Speaking'
@@ -4005,9 +4024,11 @@ export default function App() {
               : 'Ready when you are';
     const voiceStatusArabic = liveAssistantSpeaking
       ? 'إزرا يتحدث'
-      : isListening
-        ? 'إزرا يستمع'
-        : voiceRetrying
+      : speakingMessageId && isListening
+        ? 'إزرا يتحدث ويستمع إليك'
+        : isListening
+          ? 'إزرا يستمع'
+          : voiceRetrying
           ? 'أعيد الاتصال بالصوت…'
           : speakingMessageId
             ? 'إزرا يتحدث'
@@ -4030,7 +4051,7 @@ export default function App() {
             <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} hitSlop={12} activeOpacity={0.78} accessibilityRole="button" accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
           </View>
           <View style={styles.voiceOrbWrap}>
-            <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} onPress={startListening} />
+            <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} />
           </View>
           <View style={styles.voiceStateBlock} accessibilityLiveRegion="polite">
             <Text style={styles.voiceStateEnglish}>{voiceStatusEnglish}</Text>
@@ -4045,29 +4066,8 @@ export default function App() {
                 ? message.trim()
                 : sending && latestVoiceUserMessage
                   ? latestVoiceUserMessage
-                  : latestVoiceAssistantMessage || 'اضغطي على الكرة أو زر الميكروفون وابدئي الحديث معي.'}
+                  : latestVoiceAssistantMessage || 'تحدثي مباشرة، أنا أستمع إليك.'}
             </Text>
-          </View>
-          <View style={styles.voiceMicWrap}>
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.voiceMicHalo, { opacity: isListening || speakingMessageId || sending ? 0.82 : 0.38, transform: [{ scale: micPulse }] }]}
-            />
-            <TouchableOpacity
-              style={[styles.voiceMic, isListening && styles.voiceMicActive, !!speakingMessageId && styles.voiceMicSpeaking]}
-              onPress={() => { void startListening().catch(error => {
-                console.warn('EZRA mic button failed:', error);
-                Alert.alert('تعذّر تشغيل الميكروفون', 'تأكدي من إذن الميكروفون ثم حاولي مرة أخرى.');
-              }); }}
-              hitSlop={14}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث الآن' : isListening ? 'إيقاف الاستماع' : 'ابدأ التحدث مع إزرا'}
-              accessibilityHint={speakingMessageId ? 'سيوقف صوت إزرا ويبدأ الاستماع إليك' : isListening ? 'اضغط لإيقاف التقاط صوتك' : 'اضغط لبدء المحادثة الصوتية'}
-            >
-              <Text style={styles.voiceMicIcon}>{speakingMessageId ? 'Ⅱ' : isListening ? '■' : '♩'}</Text>
-              <Text style={styles.voiceMicActionLabel}>{speakingMessageId ? 'تحدث الآن' : isListening ? 'إيقاف' : 'تحدث'}</Text>
-            </TouchableOpacity>
           </View>
           <View style={styles.mainTabBar} accessibilityRole="tablist">
             <TouchableOpacity
