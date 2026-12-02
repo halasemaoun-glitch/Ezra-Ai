@@ -258,69 +258,14 @@ const createConversationId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replac
   return value.toString(16);
 });
 
-const activeMotionLevel = (index: number, listening: boolean, thinking: boolean, speaking: boolean) => {
-  if (listening) return 0.28 + (index % 3) * 0.08;
-  if (thinking) return 0.26 + (index % 2) * 0.06;
-  if (speaking) return 0.3 + (index % 3) * 0.09;
-  return 0.18;
-};
-
 function EzraOrb({ status, voiceLevel = 0 }: { status: string; voiceLevel?: number }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const stageSize = Math.min(384, Math.max(240, Math.min(screenWidth - 20, screenHeight - 410)));
-  const waveform = useRef(Array.from({ length: 9 }, () => new Animated.Value(0.18))).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
-  const listening = status.includes('يستمع') || status.includes('أستمع');
-  const thinking = status.includes('أفكر');
-  const speaking = status.includes('يتحدث') || status.includes('أتحدث');
-  useEffect(() => {
-    if (reduceMotion) {
-      waveform.forEach((bar, index) => bar.setValue(activeMotionLevel(index, listening, thinking, speaking)));
-      return () => waveform.forEach(bar => bar.stopAnimation());
-    }
-    if (listening) {
-      waveform.forEach((bar, index) => {
-        const envelope = 0.12 + voiceLevel * (0.38 + (Math.sin(index * 1.7) + 1) * 0.2);
-        bar.setValue(Math.max(0.12, Math.min(1, envelope)));
-      });
-      return () => waveform.forEach(bar => bar.stopAnimation());
-    }
-    const waveLoops = waveform.map((bar, index) => {
-      bar.setValue(0.18);
-      const duration = thinking ? motion.waveform.thinkingTempoMs : speaking ? motion.waveform.speakingTempoMs : motion.waveform.idleTempoMs;
-      const loop = Animated.loop(Animated.sequence([
-        Animated.delay(index * (thinking ? 110 : 65)),
-        Animated.timing(bar, { toValue: 0.95, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(bar, { toValue: 0.18, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ]));
-      if (listening || thinking || speaking) loop.start();
-      return loop;
-    });
-    return () => waveLoops.forEach(loop => loop.stop());
-  }, [waveform, status, listening, thinking, speaking, voiceLevel, reduceMotion]);
-  const active = listening || thinking || speaking;
-  const caption = listening ? 'أنا أسمعك… خذ وقتك' : thinking ? 'أرتّب أفكاري لأجيبك' : speaking ? 'أنا معك، ويمكنك مقاطعتي' : 'أنا هنا عندما تحتاجني';
+  const stageSize = Math.min(440, Math.max(280, Math.min(screenWidth - 8, screenHeight - 300)));
   return (
     <View style={styles.orbSection}>
       <View style={[styles.orbStage, { width: stageSize, height: stageSize }]}>
-        <EzraOrb3D status={status} level={listening ? voiceLevel : 0} />
+        <EzraOrb3D status={status} level={voiceLevel} />
       </View>
-      <View style={[styles.orbStatusPill, active && styles.orbStatusPillActive]}>
-        <View style={[styles.orbStatusDot, active && styles.orbStatusDotActive]} />
-        <Text style={styles.orbStatus} accessibilityLiveRegion="polite">{status}</Text>
-      </View>
-      <View style={styles.orbWaveform} accessibilityLabel={listening ? 'موجات الاستماع' : speaking ? 'موجات التحدث' : 'موجات حالة إزرا'}>
-        {waveform.map((bar, index) => (
-          <Animated.View key={index} style={[styles.orbWaveBar, { opacity: active ? 0.9 : 0.18, transform: [{ scaleY: active ? bar : 0.18 }] }]} />
-        ))}
-      </View>
-      <Text style={styles.orbCaption}>{caption}</Text>
     </View>
   );
 }
@@ -3806,28 +3751,6 @@ export default function App() {
             : (sending || chatLoading)
               ? 'لحظة، أفكر…'
               : 'أنا هنا';
-    const voiceStatusEnglish = liveAssistantSpeaking
-      ? 'Ezra is Speaking'
-      : isListening
-        ? 'Ezra is Listening'
-        : voiceRetrying
-          ? 'Reconnecting…'
-          : speakingMessageId
-            ? 'Ezra is Speaking'
-            : (sending || chatLoading)
-              ? 'One moment, I’m thinking…'
-              : 'Ready when you are';
-    const voiceStatusArabic = liveAssistantSpeaking
-      ? 'إزرا يتحدث'
-      : isListening
-        ? 'إزرا يستمع'
-        : voiceRetrying
-          ? 'أعيد الاتصال بالصوت…'
-          : speakingMessageId
-            ? 'إزرا يتحدث'
-            : (sending || chatLoading)
-              ? 'لحظة واحدة، أنا أفكر…'
-              : 'إزرا جاهز';
     return (
       <SafeAreaView style={styles.voiceSafe}>
         <StatusBar style="light" />
@@ -3844,28 +3767,28 @@ export default function App() {
             <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
           </View>
           <View style={styles.voiceOrbWrap}>
-            <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} />
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => { if (speakingMessageId || !isListening) startListening(); }}
+              accessibilityRole="button"
+              accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث' : isListening ? 'EZRA يستمع إليك' : 'بدء المحادثة الصوتية مع EZRA'}
+              accessibilityHint="المحادثة الصوتية تعمل تلقائيًا؛ المس الكرة لبدء الاستماع أو مقاطعة إزرا"
+            >
+              <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} />
+            </TouchableOpacity>
           </View>
           <View style={styles.voiceStateBlock} accessibilityLiveRegion="polite">
-            <Text style={styles.voiceStateEnglish}>{voiceStatusEnglish}</Text>
-            <Text style={styles.voiceStateArabic}>{voiceStatusArabic}</Text>
-          </View>
-          <View style={styles.voiceMicWrap}>
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.voiceMicHalo, { opacity: isListening || speakingMessageId || sending ? 0.82 : 0.38, transform: [{ scale: micPulse }] }]}
-            />
-            <TouchableOpacity
-              style={[styles.voiceMic, isListening && styles.voiceMicActive, !!speakingMessageId && styles.voiceMicSpeaking]}
-              onPress={startListening}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث الآن' : isListening ? 'إيقاف الاستماع' : 'ابدأ التحدث مع إزرا'}
-              accessibilityHint={speakingMessageId ? 'سيوقف صوت إزرا ويبدأ الاستماع إليك' : isListening ? 'اضغط لإيقاف التقاط صوتك' : 'اضغط لبدء المحادثة الصوتية'}
-            >
-              <Text style={styles.voiceMicIcon}>{speakingMessageId ? 'Ⅱ' : isListening ? '■' : '♩'}</Text>
-              <Text style={styles.voiceMicActionLabel}>{speakingMessageId ? 'تحدث الآن' : isListening ? 'إيقاف' : 'تحدث'}</Text>
-            </TouchableOpacity>
+            <View style={styles.voiceStateLine}>
+              <View style={[
+                styles.voiceStateDot,
+                isListening ? styles.voiceStateDotListening
+                  : (sending || chatLoading) ? styles.voiceStateDotThinking
+                    : speakingMessageId ? styles.voiceStateDotSpeaking
+                      : voiceRetrying ? styles.voiceStateDotRetrying
+                        : styles.voiceStateDotReady,
+              ]} />
+              <Text style={styles.voiceStateEnglish}>EZRA IS LISTENING</Text>
+            </View>
           </View>
           <View style={styles.mainTabBar} accessibilityRole="tablist">
             <TouchableOpacity
@@ -5073,7 +4996,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  orbSection: { alignItems: 'center', paddingTop: 0, paddingBottom: 10 },
+  orbSection: { alignItems: 'center', justifyContent: 'center', paddingTop: 0, paddingBottom: 0 },
   orbStage: { maxWidth: '100%', alignItems: 'center', justifyContent: 'center' },
   orbRipple: { position: 'absolute', width: 252, height: 252, borderRadius: 126, borderWidth: 1, borderColor: 'rgba(239,133,203,0.46)' },
   orbHalo: { position: 'absolute', width: 224, height: 224, borderRadius: 112, backgroundColor: '#8E3B78', shadowColor: '#E34BB5', shadowOpacity: 0.9, shadowRadius: 32, shadowOffset: { width: 0, height: 0 }, elevation: 18 },
@@ -5129,7 +5052,7 @@ const styles = StyleSheet.create({
   rateButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#38263A', alignItems: 'center', justifyContent: 'center' },
   rateButtonText: { color: '#F0C9E4', fontSize: 21 },
   settingsFootnote: { color: '#827684', fontSize: 10, textAlign: 'right', marginTop: 18, lineHeight: 17 },
-  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 24, paddingBottom: 8, paddingHorizontal: 20, backgroundColor: '#08070D' },
+  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 14, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: '#000000' },
   mainTabBar: { width: '100%', minHeight: 64, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: colors.borderSubtle, backgroundColor: colors.backgroundRaised, borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, marginTop: spacing.sm },
   mainTab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs, borderRadius: radius.md },
   mainTabActive: { backgroundColor: 'rgba(173,75,143,0.16)', borderWidth: 1, borderColor: colors.borderStrong },
@@ -5139,8 +5062,15 @@ const styles = StyleSheet.create({
   mainTabLabelActive: { color: '#F0C5E2', fontWeight: '700' },
 
   voiceOrbWrap: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  voiceStateBlock: { width: '100%', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8, paddingTop: 2, paddingBottom: 10 },
-  voiceStateEnglish: { color: '#FFF0FA', fontSize: 25, lineHeight: 32, fontWeight: '800', letterSpacing: 0.15, textAlign: 'center' },
+  voiceStateBlock: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingTop: 0, paddingBottom: 4 },
+  voiceStateLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  voiceStateDot: { width: 8, height: 8, borderRadius: 4 },
+  voiceStateDotListening: { backgroundColor: '#2F9BFF', shadowColor: '#2F9BFF', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotThinking: { backgroundColor: '#FFD34E', shadowColor: '#FFD34E', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotSpeaking: { backgroundColor: '#FF4FC3', shadowColor: '#FF4FC3', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotRetrying: { backgroundColor: '#FF983D', shadowColor: '#FF983D', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotReady: { backgroundColor: '#58D68D', shadowColor: '#58D68D', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateEnglish: { color: '#FFFFFF', fontSize: 15, lineHeight: 22, fontWeight: '800', letterSpacing: 2.1, textAlign: 'center' },
   voiceStateArabic: { color: '#D8C2D5', fontSize: 20, lineHeight: 28, fontWeight: '500', textAlign: 'center' },
 
   voiceMicWrap: { width: 132, height: 132, alignItems: 'center', justifyContent: 'center' },
