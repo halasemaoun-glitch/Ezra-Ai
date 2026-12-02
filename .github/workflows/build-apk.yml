@@ -52,6 +52,9 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Type-check EZRA before building
+        run: npm run typecheck
+
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean
 
