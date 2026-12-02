@@ -89,7 +89,7 @@ export default function EzraMessageContent({ content, selectable = true }: Props
     const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       flushParagraph('p' + index); flushList('l' + index);
-      blocks.push(<Text key={'h' + index} selectable={selectable} style={heading[1].length === 1 ? styles.heading1 : heading[1].length === 2 ? styles.heading2 : styles.heading3}>{heading[2]}</Text>);
+      blocks.push(<Text key={'h' + index} selectable={selectable} style={[heading[1].length === 1 ? styles.heading1 : heading[1].length === 2 ? styles.heading2 : styles.heading3, /[\u0590-\u08FF]/.test(heading[2]) ? styles.rtlText : styles.ltrText]}>{heading[2]}</Text>);
       continue;
     }
     const bullet = trimmed.match(/^[-*•]\s+(.+)$/);
