@@ -47,7 +47,8 @@
         {
           "locationWhenInUsePermission": "يسمح EZRA باستخدام موقعك أثناء استعمال التطبيق لعرض الطقس والأماكن القريبة وفتح الخرائط."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "extra": {
       "eas": {
