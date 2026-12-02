@@ -4,7 +4,8 @@ import * as Location from 'expo-location';
 import { EzraFontText as Text, EzraFontTextInput as EzraInput } from './EzraFont';
 
 type Place = { id: number; name: string; admin1?: string; country?: string; latitude: number; longitude: number };
-type Weather = { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number; is_day: number };\ntype PrayerTimes = { Fajr: string; Dhuhr: string; Asr: string; Maghrib: string; Isha: string };
+type Weather = { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number; is_day: number };
+type PrayerTimes = { Fajr: string; Dhuhr: string; Asr: string; Maghrib: string; Isha: string };
 
 const weatherLabel = (code: number) => {
   if (code === 0) return 'سماء صافية';
@@ -21,7 +22,8 @@ const weatherLabel = (code: number) => {
 export default function PhoneServicesHub() {
   const [placeName, setPlaceName] = useState('موقعك الحالي');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [weather, setWeather] = useState<Weather | null>(null);\n  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes | null>(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState<Place[]>([]);
@@ -61,7 +63,8 @@ export default function PhoneServicesHub() {
       const address = await Location.reverseGeocodeAsync({ latitude, longitude }).catch(() => []);
       const first = address[0];
       setPlaceName([first?.district || first?.city || first?.region, first?.country].filter(Boolean).join('، ') || 'موقعك الحالي');
-      await loadWeather(latitude, longitude);\n      await loadPrayerTimes(latitude, longitude).catch(() => setPrayerTimes(null));
+      await loadWeather(latitude, longitude);
+      await loadPrayerTimes(latitude, longitude).catch(() => setPrayerTimes(null));
     } catch {
       Alert.alert('تعذّر تحديد الموقع', 'تأكدي من تفعيل خدمة الموقع والاتصال بالإنترنت، ثم حاولي مجدداً.');
     } finally {
