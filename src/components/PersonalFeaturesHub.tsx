@@ -190,7 +190,8 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
             const date = new Date(data.cycle.lastPeriod + 'T12:00:00');
             const days = Number(data.cycle.cycleDays);
             const valid = /^\d{4}-\d{2}-\d{2}$/.test(data.cycle.lastPeriod) && !Number.isNaN(date.getTime()) && days >= 15 && days <= 60;
-            const next = valid ? new Date(date.getTime() + days * 86400000).toISOString().slice(0, 10) : '';
+            const nextDate = valid ? new Date(date.getFullYear(), date.getMonth(), date.getDate() + days) : null;
+            const next = nextDate ? \`\${nextDate.getFullYear()}-\${String(nextDate.getMonth() + 1).padStart(2, '0')}-\${String(nextDate.getDate()).padStart(2, '0')}\` : '';
             return <View style={styles.info}><Text style={styles.entryTitle}>موعد الدورة التقديري التالي</Text><Text style={[styles.entryValue, { color: current?.color }]}>{next || 'أدخلي تاريخاً وطول دورة صالحين'}</Text></View>;
           })()}
         </>
