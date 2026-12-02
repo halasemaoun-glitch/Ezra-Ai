@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { EzraFontText as Text } from './EzraFont';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 
 type Entry = { id: string; date: string; title: string; detail: string; value: number };
 type PersonalData = {
@@ -73,8 +73,14 @@ export default function PersonalFeaturesHub({ onSpeak, onAskEzra }: {
   const todayFoods = data.foods.filter(item => item.date === today()).reduce((sum, item) => sum + item.value, 0);
   const todayMood = data.mood.find(item => item.date === today());
   const addEntry = (key: 'mood' | 'money' | 'foods' | 'workouts' | 'breathing' | 'habitLogs', item: Entry) => {
-    if (key === 'habitLogs') setData(old => ({ ...old, habit: { ...old.habit, logs: [item, ...old.habit.logs] } }));
-    else setData(old => ({ ...old, [key]: [item, ...old[key]] }));
+    setData(old => {
+      if (key === 'habitLogs') return { ...old, habit: { ...old.habit, logs: [item, ...old.habit.logs] } };
+      if (key === 'mood') return { ...old, mood: [item, ...old.mood] };
+      if (key === 'money') return { ...old, money: [item, ...old.money] };
+      if (key === 'foods') return { ...old, foods: [item, ...old.foods] };
+      if (key === 'workouts') return { ...old, workouts: [item, ...old.workouts] };
+      return { ...old, breathing: [item, ...old.breathing] };
+    });
     setTitle(''); setDetail(''); setValue('');
   };
   const saveMood = () => {
