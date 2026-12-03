@@ -9,8 +9,6 @@ function EzraStartupGuard() {
   const [startupError, setStartupError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Keep optional crypto initialization inside the guard. Even loading the
-    // native package can fail on some Android installations.
     try {
       const crypto = require('react-native-quick-crypto');
       crypto.install?.();
@@ -18,9 +16,6 @@ function EzraStartupGuard() {
       console.warn('EZRA: WebCrypto bridge unavailable; continuing startup.', error);
     }
 
-    // Load the application after the first native screen is mounted. If a
-    // JavaScript module throws during startup, show the exact error on screen
-    // instead of leaving the user with an unexplained closing app.
     try {
       const App = require('./App').default as RootApp;
       setRoot(() => App);
@@ -33,16 +28,20 @@ function EzraStartupGuard() {
     }
   }, []);
 
-  if (Root) return <Root />;
+  if (Root) return React.createElement(Root);
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>EZRA</Text>
-      <Text style={styles.subtitle}>
-        {startupError ? 'تعذّر تشغيل التطبيق' : 'جارٍ تشغيل EZRA…'}
-      </Text>
-      {startupError ? <Text selectable style={styles.error}>{startupError}</Text> : null}
-    </View>
+  return React.createElement(
+    View,
+    { style: styles.container },
+    React.createElement(Text, { style: styles.title }, 'EZRA'),
+    React.createElement(
+      Text,
+      { style: styles.subtitle },
+      startupError ? 'تعذّر تشغيل التطبيق' : 'جارٍ تشغيل EZRA…'
+    ),
+    startupError
+      ? React.createElement(Text, { selectable: true, style: styles.error }, startupError)
+      : null
   );
 }
 
