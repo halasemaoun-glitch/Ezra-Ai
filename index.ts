@@ -1,12 +1,15 @@
 import { registerRootComponent } from 'expo';
 import { install } from 'react-native-quick-crypto';
 
-// Install WebCrypto before loading App.tsx and any modules (such as Supabase)
-// that may access crypto.subtle during module initialization.
-install();
+// WebCrypto improves Supabase compatibility. A native crypto bridge failure
+// must not prevent the entire application from starting.
+try {
+  install();
+} catch (error) {
+  console.warn('EZRA: optional WebCrypto installation failed; continuing startup.', error);
+}
 
-// Deliberately require App only after install(): static imports are evaluated
-// before this file's body, so a static App import would run too early.
+// Load App only after attempting the crypto installation.
 const App = require('./App').default;
 
 registerRootComponent(App);
