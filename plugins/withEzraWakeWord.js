@@ -119,7 +119,19 @@ module.exports = function withEzraWakeWord(config) {
   });
 
   config = withDangerousMod(config, ["android", async modConfig => {
-    const res = path.join(modConfig.modRequest.platformProjectRoot, "app", "src", "main", "res");
+    const platformRoot = modConfig.modRequest.platformProjectRoot;
+    // EAS/Expo may expose either the Android project root or the app module root.
+    // Resolve the existing main source directory instead of assuming one layout.
+    const mainDir = [
+      path.join(platformRoot, "app", "src", "main"),
+      path.join(platformRoot, "src", "main")
+    ].find(candidate => fs.existsSync(candidate));
+
+    if (!mainDir) {
+      throw new Error(`EZRA accessibility resources: Android main source directory not found under ${platformRoot}`);
+    }
+
+    const res = path.join(mainDir, "res");
     const xmlDir = path.join(res, "xml");
     const valuesDir = path.join(res, "values");
     fs.mkdirSync(xmlDir, { recursive: true });
