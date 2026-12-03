@@ -27,6 +27,17 @@
     },
     "plugins": [
       [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/noto-sans-arabic/400Regular/NotoSansArabic_400Regular.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/500Medium/NotoSansArabic_500Medium.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/600SemiBold/NotoSansArabic_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/700Bold/NotoSansArabic_700Bold.ttf"
+          ]
+        }
+      ],
+      [
         "expo-speech-recognition",
         {
           "microphonePermission": "Allow EZRA to use your microphone for voice messages.",
