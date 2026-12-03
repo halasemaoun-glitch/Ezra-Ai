@@ -117,8 +117,19 @@ type EzraWakeWordNative = {
   openDownloads: () => Promise<boolean>;
 };
 
+// Native integrations are optional at startup: a missing module should
+// disable only its feature, never crash the whole EZRA application.
+function getOptionalEzraNativeModule<T>(name: string): T | null {
+  try {
+    return requireNativeModule<T>(name);
+  } catch (error) {
+    console.warn(`EZRA native module "${name}" is unavailable; related features are disabled.`, error);
+    return null;
+  }
+}
+
 const EzraWakeWord = Platform.OS === 'android'
-  ? requireNativeModule<EzraWakeWordNative>('EzraWakeWord')
+  ? getOptionalEzraNativeModule<EzraWakeWordNative>('EzraWakeWord')
   : null;
 
 type HabibiDeviceCapacity = {
@@ -156,7 +167,7 @@ type EzraAudarTtsModule = {
 };
 
 const EzraAudarTts: EzraAudarTtsModule | null = Platform.OS === 'android'
-  ? requireNativeModule<EzraAudarTtsModule>('EzraAudarTts')
+  ? getOptionalEzraNativeModule<EzraAudarTtsModule>('EzraAudarTts')
   : null;
 
 const formatBytes = (bytes: number) => {
