@@ -1,9 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useFonts } from '@expo-google-fonts/noto-sans-arabic/useFonts';
-import { NotoSansArabic_400Regular } from '@expo-google-fonts/noto-sans-arabic/400Regular';
-import { NotoSansArabic_500Medium } from '@expo-google-fonts/noto-sans-arabic/500Medium';
-import { NotoSansArabic_600SemiBold } from '@expo-google-fonts/noto-sans-arabic/600SemiBold';
-import { NotoSansArabic_700Bold } from '@expo-google-fonts/noto-sans-arabic/700Bold';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Alert,
@@ -5480,15 +5475,7 @@ const styles = StyleSheet.create({
 // CI: rebuild the current integrated Android test APK.
 
 
-/** Load the licensed cross-platform Arabic font before mounting any EZRA screen. */
+/** Arabic font files are embedded by the expo-font config plugin at native build time. */
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    NotoSansArabic_400Regular,
-    NotoSansArabic_500Medium,
-    NotoSansArabic_600SemiBold,
-    NotoSansArabic_700Bold,
-  });
-
-  if (!fontsLoaded) return null;
   return <AppContent />;
 }
