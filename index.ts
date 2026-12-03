@@ -4,31 +4,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 type RootApp = React.ComponentType;
 
-/**
- * Temporary startup diagnostics: attach the registration stack to any
- * synchronous useEffect failure so the failing effect can be identified.
- * The original React behavior and cleanup return value are preserved.
- */
-function installEzraEffectDiagnostics() {
-  const ReactAny = React as any;
-  if (ReactAny.__ezraEffectDiagnosticsInstalled) return;
-  const originalUseEffect = ReactAny.useEffect;
-  ReactAny.useEffect = (create: () => unknown, deps?: React.DependencyList) => {
-    const registrationStack = new Error('EZRA effect registered here').stack ?? '';
-    return originalUseEffect(() => {
-      try {
-        return create() as ReturnType<typeof originalUseEffect>;
-      } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        const wrapped = new Error(`EZRA useEffect failed: ${detail}\\n\\nEffect registration stack:\\n${registrationStack}`);
-        console.error(wrapped);
-        throw wrapped;
-      }
-    }, deps);
-  };
-  ReactAny.__ezraEffectDiagnosticsInstalled = true;
-}
-
 function EzraStartupGuard() {
   const [Root, setRoot] = useState<RootApp | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
@@ -42,7 +17,6 @@ function EzraStartupGuard() {
     }
 
     try {
-      installEzraEffectDiagnostics();
       const App = require('./App').default as RootApp;
       setRoot(() => App);
     } catch (error) {
