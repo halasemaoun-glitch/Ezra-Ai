@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/eas-preview.yml'
       - 'App.tsx'
+      - 'index.ts'
       - 'app.json'
       - 'eas.json'
       - 'package.json'
