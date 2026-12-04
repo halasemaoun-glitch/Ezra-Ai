@@ -1,3 +1,4 @@
+import './src/cryptoBootstrap';
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -17,12 +18,12 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
+  
   TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+
 import * as DocumentPicker from 'expo-document-picker';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -35,6 +36,15 @@ import {
 } from 'expo-speech-recognition';
 import { StatusBar } from 'expo-status-bar';
 import EzraOrb3D from './src/EzraOrb3D';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './src/components/EzraFont';
+import EzraMessageContent from './src/components/EzraMessageContent';
+import PersonalFeaturesHub from './src/components/PersonalFeaturesHub';
+import DailyPlanner from './src/components/DailyPlanner';
+import PhoneServicesHub from './src/components/PhoneServicesHub';
+import RemindersHub from './src/components/RemindersHub';
+import DeviceCalendarHub from './src/components/DeviceCalendarHub';
+import GoogleAppsHub from './src/components/GoogleAppsHub';
+import WebSearchHub from './src/components/WebSearchHub';
 import { EzraButton, EzraTextField } from './src/components/DesignSystem';
 import { colors, motion, radius, spacing, typography, shadows } from './src/theme';
 import { ASSISTANT_MODE_OPTIONS, getAssistantModeGuidance, getAssistantModeSuggestions, type AssistantMode } from './src/modes/assistantModes';
@@ -103,8 +113,19 @@ type EzraWakeWordNative = {
   openDownloads: () => Promise<boolean>;
 };
 
+// Native integrations are optional at startup: a missing module should
+// disable only its feature, never crash the whole EZRA application.
+function getOptionalEzraNativeModule<T>(name: string): T | null {
+  try {
+    return requireNativeModule<T>(name);
+  } catch (error) {
+    console.warn(`EZRA native module "${name}" is unavailable; related features are disabled.`, error);
+    return null;
+  }
+}
+
 const EzraWakeWord = Platform.OS === 'android'
-  ? requireNativeModule<EzraWakeWordNative>('EzraWakeWord')
+  ? getOptionalEzraNativeModule<EzraWakeWordNative>('EzraWakeWord')
   : null;
 
 type HabibiDeviceCapacity = {
@@ -142,7 +163,7 @@ type EzraAudarTtsModule = {
 };
 
 const EzraAudarTts: EzraAudarTtsModule | null = Platform.OS === 'android'
-  ? requireNativeModule<EzraAudarTtsModule>('EzraAudarTts')
+  ? getOptionalEzraNativeModule<EzraAudarTtsModule>('EzraAudarTts')
   : null;
 
 const formatBytes = (bytes: number) => {
@@ -258,69 +279,15 @@ const createConversationId = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replac
   return value.toString(16);
 });
 
-const activeMotionLevel = (index: number, listening: boolean, thinking: boolean, speaking: boolean) => {
-  if (listening) return 0.28 + (index % 3) * 0.08;
-  if (thinking) return 0.26 + (index % 2) * 0.06;
-  if (speaking) return 0.3 + (index % 3) * 0.09;
-  return 0.18;
-};
-
 function EzraOrb({ status, voiceLevel = 0 }: { status: string; voiceLevel?: number }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  // Match the renderer's actual canvas size so the touch target and visible orb stay aligned.
   const stageSize = Math.min(384, Math.max(240, Math.min(screenWidth - 20, screenHeight - 410)));
-  const waveform = useRef(Array.from({ length: 9 }, () => new Animated.Value(0.18))).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
-  const listening = status.includes('يستمع') || status.includes('أستمع');
-  const thinking = status.includes('أفكر');
-  const speaking = status.includes('يتحدث') || status.includes('أتحدث');
-  useEffect(() => {
-    if (reduceMotion) {
-      waveform.forEach((bar, index) => bar.setValue(activeMotionLevel(index, listening, thinking, speaking)));
-      return () => waveform.forEach(bar => bar.stopAnimation());
-    }
-    if (listening) {
-      waveform.forEach((bar, index) => {
-        const envelope = 0.12 + voiceLevel * (0.38 + (Math.sin(index * 1.7) + 1) * 0.2);
-        bar.setValue(Math.max(0.12, Math.min(1, envelope)));
-      });
-      return () => waveform.forEach(bar => bar.stopAnimation());
-    }
-    const waveLoops = waveform.map((bar, index) => {
-      bar.setValue(0.18);
-      const duration = thinking ? motion.waveform.thinkingTempoMs : speaking ? motion.waveform.speakingTempoMs : motion.waveform.idleTempoMs;
-      const loop = Animated.loop(Animated.sequence([
-        Animated.delay(index * (thinking ? 110 : 65)),
-        Animated.timing(bar, { toValue: 0.95, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(bar, { toValue: 0.18, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ]));
-      if (listening || thinking || speaking) loop.start();
-      return loop;
-    });
-    return () => waveLoops.forEach(loop => loop.stop());
-  }, [waveform, status, listening, thinking, speaking, voiceLevel, reduceMotion]);
-  const active = listening || thinking || speaking;
-  const caption = listening ? 'أنا أسمعك… خذ وقتك' : thinking ? 'أرتّب أفكاري لأجيبك' : speaking ? 'أنا معك، ويمكنك مقاطعتي' : 'أنا هنا عندما تحتاجني';
   return (
     <View style={styles.orbSection}>
       <View style={[styles.orbStage, { width: stageSize, height: stageSize }]}>
-        <EzraOrb3D status={status} level={listening ? voiceLevel : 0} />
+        <EzraOrb3D status={status} level={voiceLevel} />
       </View>
-      <View style={[styles.orbStatusPill, active && styles.orbStatusPillActive]}>
-        <View style={[styles.orbStatusDot, active && styles.orbStatusDotActive]} />
-        <Text style={styles.orbStatus} accessibilityLiveRegion="polite">{status}</Text>
-      </View>
-      <View style={styles.orbWaveform} accessibilityLabel={listening ? 'موجات الاستماع' : speaking ? 'موجات التحدث' : 'موجات حالة إزرا'}>
-        {waveform.map((bar, index) => (
-          <Animated.View key={index} style={[styles.orbWaveBar, { opacity: active ? 0.9 : 0.18, transform: [{ scaleY: active ? bar : 0.18 }] }]} />
-        ))}
-      </View>
-      <Text style={styles.orbCaption}>{caption}</Text>
     </View>
   );
 }
@@ -358,7 +325,29 @@ function inspectHabibiReferenceWav(bytes: Uint8Array): { durationSeconds: number
   return { durationSeconds: dataBytes / (sampleRate * bytesPerFrame), sampleRate, channels, bitsPerSample, format };
 }
 
-export default function App() {
+
+function SettingsSectionIllustration({ title, subtitle, symbol, color, tint }: {
+  title: string; subtitle: string; symbol: string; color: string; tint: string;
+}) {
+  return (
+    <View style={{ minHeight: 116, padding: 15, borderRadius: 20, backgroundColor: '#111218', borderWidth: 1, borderColor: color + '66', flexDirection: 'row-reverse', alignItems: 'center', gap: 14, overflow: 'hidden' }}>
+      <View style={{ width: 82, height: 82, borderRadius: 28, backgroundColor: tint, borderWidth: 1, borderColor: color + '88', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 58, height: 58, borderRadius: 22, backgroundColor: color + '20', borderWidth: 1, borderColor: color + '66', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color, fontSize: 34, fontWeight: '900' }}>{symbol}</Text>
+        </View>
+        <View style={{ position: 'absolute', width: 9, height: 9, borderRadius: 5, backgroundColor: color, top: 7, right: 9 }} />
+        <View style={{ position: 'absolute', width: 6, height: 6, borderRadius: 4, backgroundColor: color + '99', bottom: 10, left: 8 }} />
+      </View>
+      <View style={{ flex: 1, gap: 5 }}>
+        <Text style={{ color, fontSize: 9, fontWeight: '800', letterSpacing: 1.2, textAlign: 'right' }}>EZRA · PERSONAL SPACE</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>{title}</Text>
+        <Text style={{ color: '#A5A8B2', fontSize: 11, lineHeight: 17, textAlign: 'right' }}>{subtitle}</Text>
+      </View>
+    </View>
+  );
+}
+
+function AppContent() {
   const [message, setMessage] = useState('');
   const [composerInputHeight, setComposerInputHeight] = useState(44);
   const [voiceHome, setVoiceHome] = useState(true);
@@ -3806,34 +3795,14 @@ export default function App() {
             : (sending || chatLoading)
               ? 'لحظة، أفكر…'
               : 'أنا هنا';
-    const voiceStatusEnglish = liveAssistantSpeaking
-      ? 'Ezra is Speaking'
-      : isListening
-        ? 'Ezra is Listening'
-        : voiceRetrying
-          ? 'Reconnecting…'
-          : speakingMessageId
-            ? 'Ezra is Speaking'
-            : (sending || chatLoading)
-              ? 'One moment, I’m thinking…'
-              : 'Ready when you are';
-    const voiceStatusArabic = liveAssistantSpeaking
-      ? 'إزرا يتحدث'
-      : isListening
-        ? 'إزرا يستمع'
-        : voiceRetrying
-          ? 'أعيد الاتصال بالصوت…'
-          : speakingMessageId
-            ? 'إزرا يتحدث'
-            : (sending || chatLoading)
-              ? 'لحظة واحدة، أنا أفكر…'
-              : 'إزرا جاهز';
     return (
       <SafeAreaView style={styles.voiceSafe}>
         <StatusBar style="light" />
         <View style={styles.voiceHome}>
           <View style={styles.voiceTopActions}>
-            <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA"><Text style={styles.voiceIdentityMarkText}>✦</Text></View>
+            <View style={styles.voiceIdentityMark} accessibilityLabel="هوية EZRA">
+              <View style={styles.voiceIdentityOrbOuter}><View style={styles.voiceIdentityOrbInner} /></View>
+            </View>
             <View style={styles.voiceBrand}>
               <Text style={styles.voiceBrandName}>EZRA</Text>
               <View style={styles.voiceBrandStatus}>
@@ -3844,28 +3813,28 @@ export default function App() {
             <TouchableOpacity onPress={() => setSettingsVisible(true)} style={styles.voiceTopButton} accessibilityLabel="الإعدادات"><Text style={styles.voiceTopButtonText}>⚙</Text></TouchableOpacity>
           </View>
           <View style={styles.voiceOrbWrap}>
-            <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} />
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => { if (speakingMessageId || !isListening) startListening(); }}
+              accessibilityRole="button"
+              accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث' : isListening ? 'EZRA يستمع إليك' : 'بدء المحادثة الصوتية مع EZRA'}
+              accessibilityHint="المحادثة الصوتية تعمل تلقائيًا؛ المس الكرة لبدء الاستماع أو مقاطعة إزرا"
+            >
+              <EzraOrb status={voiceStatus} voiceLevel={voiceLevel} />
+            </TouchableOpacity>
           </View>
           <View style={styles.voiceStateBlock} accessibilityLiveRegion="polite">
-            <Text style={styles.voiceStateEnglish}>{voiceStatusEnglish}</Text>
-            <Text style={styles.voiceStateArabic}>{voiceStatusArabic}</Text>
-          </View>
-          <View style={styles.voiceMicWrap}>
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.voiceMicHalo, { opacity: isListening || speakingMessageId || sending ? 0.82 : 0.38, transform: [{ scale: micPulse }] }]}
-            />
-            <TouchableOpacity
-              style={[styles.voiceMic, isListening && styles.voiceMicActive, !!speakingMessageId && styles.voiceMicSpeaking]}
-              onPress={startListening}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityLabel={speakingMessageId ? 'مقاطعة إزرا والتحدث الآن' : isListening ? 'إيقاف الاستماع' : 'ابدأ التحدث مع إزرا'}
-              accessibilityHint={speakingMessageId ? 'سيوقف صوت إزرا ويبدأ الاستماع إليك' : isListening ? 'اضغط لإيقاف التقاط صوتك' : 'اضغط لبدء المحادثة الصوتية'}
-            >
-              <Text style={styles.voiceMicIcon}>{speakingMessageId ? 'Ⅱ' : isListening ? '■' : '♩'}</Text>
-              <Text style={styles.voiceMicActionLabel}>{speakingMessageId ? 'تحدث الآن' : isListening ? 'إيقاف' : 'تحدث'}</Text>
-            </TouchableOpacity>
+            <View style={styles.voiceStateLine}>
+              <View style={[
+                styles.voiceStateDot,
+                isListening ? styles.voiceStateDotListening
+                  : (sending || chatLoading) ? styles.voiceStateDotThinking
+                    : speakingMessageId ? styles.voiceStateDotSpeaking
+                      : voiceRetrying ? styles.voiceStateDotRetrying
+                        : styles.voiceStateDotReady,
+              ]} />
+              <Text style={styles.voiceStateEnglish}>EZRA IS LISTENING</Text>
+            </View>
           </View>
           <View style={styles.mainTabBar} accessibilityRole="tablist">
             <TouchableOpacity
@@ -3912,60 +3881,95 @@ export default function App() {
                         accessibilityLabel="العودة إلى أقسام الإعدادات"
                       ><Text style={styles.historyCloseText}>›</Text></TouchableOpacity>
                     ) : null}
-                    <Text style={styles.historyTitle}>{settingsSection === null ? 'الإعدادات' : settingsSection === 'voice' ? 'إعدادات الصوت' : settingsSection}</Text>
+                    <Text style={styles.historyTitle}>{settingsSection === null ? 'الإعدادات' : settingsSection === 'voice' ? 'الصوت والاستماع' : settingsSection}</Text>
                   </View>
                   <TouchableOpacity style={styles.historyClose} onPress={() => { setSettingsVisible(false); setSettingsSection(null); }} accessibilityRole="button" accessibilityLabel="إغلاق الإعدادات"><Text style={styles.historyCloseText}>×</Text></TouchableOpacity>
                 </View>
                 <ScrollView style={styles.settingsScroll} contentContainerStyle={styles.settingsScrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 {settingsSection === null ? (
-                  <View style={{ gap: 14, paddingBottom: 18 }}>
-                    <View style={{ paddingHorizontal: 4, paddingTop: 4, paddingBottom: 8 }}>
-                      <Text style={{ color: '#F4D9EA', fontSize: 23, fontWeight: '800', textAlign: 'right' }}>اجعلي EZRA على طريقتك</Text>
-                      <Text style={{ color: '#A99AA8', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 5 }}>خصصي رفيقك، ذاكرتك، صوته، ومعرفته وصلاحيات هاتفك من مكان واحد.</Text>
+                  <View style={{ gap: 20, paddingBottom: 24 }}>
+                    <View style={{ paddingHorizontal: 4, paddingTop: 6, paddingBottom: 2 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 26, fontWeight: '900', textAlign: 'right' }}>إعدادات EZRA</Text>
+                      <Text style={{ color: '#A7AAB4', fontSize: 13, lineHeight: 21, textAlign: 'right', marginTop: 6 }}>مساحة أنيقة لتخصيص رفيقك وإدارة قدراته.</Text>
                     </View>
-                    {([
-                      { id: 'companion', title: 'الرفيق الشخصي', subtitle: 'شخصية EZRA وطريقة تواصله وتفضيلاتك', icon: '✧', color: '#D58AB8' },
-                      { id: 'memory', title: 'الذاكرة', subtitle: 'الذكريات والمعلومات التي يحتفظ بها EZRA', icon: '◈', color: '#B58BE4' },
-                      { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك ومصادر المعرفة', icon: '▤', color: '#C58DBB' },
-                      { id: 'voice', title: 'الصوت', subtitle: 'الصوت الرجالي وHabibi واللهجة والاستماع', icon: '♫', color: '#E49BC6' },
-                      { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'إدارة صلاحيات Android لكل ميزة بشكل مستقل', icon: '▣', color: '#B58BE4' },
-                      { id: 'ai', title: 'الذكاء الاصطناعي المتقدم', subtitle: 'النموذج ومزوّد الخدمة وأسلوب الرد', icon: '✦', color: '#D58AB8' },
-                    ] as const).map(item => (
-                      <TouchableOpacity
-                        key={item.id}
-                        activeOpacity={0.82}
-                        onPress={() => setSettingsSection(item.id === 'voice' ? 'voice' : item.title)}
-                        accessibilityRole="button"
-                        accessibilityLabel={item.title}
-                        accessibilityHint={item.id === 'voice' ? 'فتح إعدادات الصوت الحالية' : 'فتح هذا القسم'}
-                        style={{
-                          minHeight: 88,
-                          borderRadius: radius.lg,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          backgroundColor: colors.surface,
-                          paddingHorizontal: spacing.lg,
-                          paddingVertical: spacing.md,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 14,
-                        }}
-                      >
-                        <View style={{ width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.borderStrong }}>
-                          <Text style={{ color: item.color, fontSize: 25, fontWeight: '700' }}>{item.icon}</Text>
-                        </View>
-                        <View style={{ flex: 1, gap: 5 }}>
-                          <Text style={{ color: '#F5EAF2', fontSize: 15, fontWeight: '800', textAlign: 'right' }}>{item.title}</Text>
-                          <Text style={{ color: '#A99AA8', fontSize: 11, lineHeight: 17, textAlign: 'right' }}>{item.subtitle}</Text>
-                        </View>
-                        <Text style={{ color: '#C58DBB', fontSize: 25 }}>‹</Text>
-                      </TouchableOpacity>
-                    ))}
-                    <View style={{ borderTopWidth: 1, borderTopColor: '#382735', paddingTop: 14, paddingHorizontal: 4 }}>
-                      <Text style={{ color: '#847583', fontSize: 11, textAlign: 'center' }}>EZRA AI · مساحة واحدة لتخصيص تجربتك</Text>
+                    <View style={{ gap: 12 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>الأقسام السبعة</Text>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+                        {([
+                          { id: 'companion', title: 'الصديق الشخصي', subtitle: 'شخصية EZRA وطريقة التواصل', icon: '✧', color: '#D8A6FF', tint: '#2B2038', target: 'الصديق الشخصي وشخصية EZRA' },
+                          { id: 'memory', title: 'الذاكرة', subtitle: 'ذكرياتك وتفضيلاتك', icon: '◉', color: '#8FC7FF', tint: '#1D2B3C', target: 'الذاكرة' },
+                          { id: 'files', title: 'الملفات وقاعدة المعرفة', subtitle: 'مكتبتك ومستنداتك', icon: '▤', color: '#F2C17B', tint: '#382B1D', target: 'الملفات وقاعدة المعرفة' },
+                          { id: 'voice', title: 'الصوت والاستماع', subtitle: 'الصوت والتفاعل السمعي', icon: '♫', color: '#FF9CCB', tint: '#3A2030', target: 'voice' },
+                          { id: 'phone', title: 'التحكم بالهاتف', subtitle: 'الأذونات وخدمات الجهاز', icon: '▣', color: '#75DCCB', tint: '#1B3532', target: 'التحكم بالهاتف' },
+                          { id: 'ai', title: 'الذكاء الاصطناعي والنموذج', subtitle: 'المزود والنموذج وأسلوب الرد', icon: '✦', color: '#F2D36F', tint: '#38331D', target: 'الذكاء الاصطناعي والنموذج' },
+                          { id: 'personal', title: 'الميزات الشخصية', subtitle: 'العافية والمال والعادات واللياقة', icon: '♡', color: '#F28AB8', tint: '#3A2030', target: 'الميزات الشخصية' },
+                        ] as const).map(item => (
+                          <TouchableOpacity
+                            key={item.id}
+                            activeOpacity={0.86}
+                            onPress={() => setSettingsSection(item.target)}
+                            accessibilityRole="button"
+                            accessibilityLabel={item.title}
+                            style={{ width: '48.5%', minHeight: 142, borderRadius: 22, borderWidth: 1, borderColor: item.color + '55', backgroundColor: '#15171D', padding: 14, justifyContent: 'space-between' }}
+                          >
+                            <View style={{ width: 52, height: 52, borderRadius: 17, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ fontSize: 29 }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ gap: 5 }}>
+                              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A7AAB4', fontSize: 11, lineHeight: 16, textAlign: 'right' }}>{item.subtitle}</Text>
+                            </View>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                    <View style={{ gap: 12 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', textAlign: 'right' }}>خدمات الهاتف والتكاملات</Text>
+                        <Text style={{ color: '#9297A4', fontSize: 11 }}>قدرات EZRA الإضافية</Text>
+                      </View>
+                      <View style={{ gap: 10 }}>
+                        {([
+                          { title: 'الموقع والطقس', subtitle: 'الطقس والأماكن القريبة وفتح الخرائط', icon: '📍', color: '#64D7C4', tint: '#183631', state: 'ضمن خطة الربط' },
+                          { title: 'الخرائط والأماكن القريبة', subtitle: 'العثور على الأماكن وفتحها في تطبيق الخرائط', icon: '🗺️', color: '#45C9B4', tint: '#12332F', state: 'يتطلب إذن الموقع أو إدخال موقع يدوي' },
+                          { title: 'تكامل Google', subtitle: 'Gmail · Calendar · Drive · Maps والخدمات المتاحة', icon: '🌐', color: '#8CB8FF', tint: '#1C2B43', state: 'يتطلب ربط الحساب' },
+                          { title: 'التقويم', subtitle: 'قراءة المواعيد وإضافة الفعاليات', icon: '🗓️', color: '#B9A0FF', tint: '#2A2140', state: 'يتطلب ربط التقويم' },
+                          { title: 'بحث الإنترنت', subtitle: 'الأخبار الحية والمعلومات مع المصادر', icon: '🔎', color: '#F2C17B', tint: '#382B1D', state: 'ضمن خطة الربط' },
+                          { title: 'التذكيرات والإشعارات', subtitle: 'ذكّرني بعد ساعة بموعد أو مهمة', icon: '🔔', color: '#FF9CCB', tint: '#3A2030', state: 'إعداد الإشعارات لاحقًا' },
+                          { title: 'أوقات الصلاة', subtitle: 'مواقيت الصلاة وتنبيهات اختيارية', icon: '🌙', color: '#75DCCB', tint: '#1B3532', state: 'ضمن خطة الربط' },
+                          { title: 'الترجمة الفورية', subtitle: 'ترجمة النصوص والمحادثات', icon: '🌍', color: '#F0A5A5', tint: '#3A2225', state: 'ضمن خطة التطوير' },
+                          { title: 'ملخص يومي', subtitle: 'مواعيدك وتذكيراتك وخطة يومك', icon: '☀️', color: '#E7D477', tint: '#37321D', state: 'ضمن خطة التطوير' },
+                          { title: 'المنظم اليومي والمهام', subtitle: 'قائمة مهام وخطة يومية ومتابعة الإنجاز', icon: '☑️', color: '#65D99A', tint: '#153626', state: 'ضمن خطة ربط المهام والتذكيرات' },
+                        ] as const).map(item => (
+                          <TouchableOpacity
+                            key={item.title}
+                            activeOpacity={0.82}
+                            onPress={() => item.title === 'المنظم اليومي والمهام' ? setSettingsSection('المنظم اليومي والمهام') : ['الموقع والطقس','الخرائط والأماكن القريبة'].includes(item.title) ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'أوقات الصلاة' ? setSettingsSection('الموقع والطقس والخرائط') : item.title === 'التقويم' ? setSettingsSection('التقويم') : item.title === 'تكامل Google' ? setSettingsSection('خدمات Google') : item.title === 'بحث الإنترنت' ? setSettingsSection('بحث الإنترنت') : item.title === 'التذكيرات والإشعارات' ? setSettingsSection('التذكيرات والإشعارات') : Alert.alert(item.title, item.state + '. سنربط هذه الميزة ونتحقق من عملها قبل اعتبارها مفعّلة.')}
+                            accessibilityRole="button"
+                            accessibilityLabel={item.title}
+                            style={{ minHeight: 82, borderRadius: 20, borderWidth: 1, borderColor: item.color + '44', backgroundColor: '#15171D', paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                          >
+                            <View style={{ width: 52, height: 52, borderRadius: 17, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ fontSize: 27 }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ flex: 1, gap: 5 }}>
+                              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A7AAB4', fontSize: 11, lineHeight: 16, textAlign: 'right' }}>{item.subtitle}</Text>
+                              <Text style={{ color: item.color, fontSize: 10, fontWeight: '800', textAlign: 'right' }}>{item.state}</Text>
+                            </View>
+                            <Text style={{ color: '#858B98', fontSize: 23 }}>‹</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#292D36', paddingTop: 14, paddingHorizontal: 4 }}>
+                      <Text style={{ color: '#858B98', fontSize: 11, textAlign: 'center' }}>EZRA AI · إعداداتك وقدراتك في مكان واحد</Text>
                     </View>
                   </View>
-                ) : settingsSection === 'الرفيق الشخصي' ? (
+                ) : settingsSection === 'الصديق الشخصي وشخصية EZRA' ? (                  <>
+
+                  <SettingsSectionIllustration title="شخصية EZRA" subtitle="رفيقك، بطريقتك أنتِ" symbol="✧" color="#D8A6FF" tint="#2B2038" />
+
                   <View style={{ gap: 16, paddingBottom: 22 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 6 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 17, fontWeight: '800', textAlign: 'right' }}>شخصية EZRA تبدأ من هنا</Text>
@@ -4021,7 +4025,11 @@ export default function App() {
                     <TouchableOpacity onPress={saveCompanionProfile} disabled={!companionProfileLoaded || companionSyncStatus === 'syncing'} style={{ borderRadius: 15, paddingVertical: 14, alignItems: 'center', backgroundColor: '#754765', borderWidth: 1, borderColor: '#C58DBB', opacity: !companionProfileLoaded || companionSyncStatus === 'syncing' ? 0.65 : 1 }}><Text style={{ color: '#FFF0F8', fontSize: 14, fontWeight: '800' }}>{companionSyncStatus === 'syncing' ? 'جارٍ الحفظ والمزامنة…' : 'حفظ ومزامنة تفضيلات الرفيق'}</Text></TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تُضاف تفضيلاتك إلى سياق المحادثات، وتُحفظ في مساحة خاصة بحسابك لا يستطيع المستخدمون الآخرون قراءتها. لا تكتبي كلمات مرور أو معلومات شديدة الحساسية هنا.</Text>
                   </View>
-                ) : settingsSection === 'الذاكرة' ? (
+                  </>
+                ) : settingsSection === 'الذاكرة' ? (                  <>
+
+                  <SettingsSectionIllustration title="ذاكرة آمنة" subtitle="أنتِ تقررين ما يتذكره EZRA" symbol="◉" color="#8FC7FF" tint="#1D2B3C" />
+
                   <View style={{ gap: 15, paddingBottom: 22 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>ذاكرة EZRA تحت سيطرتك</Text>
@@ -4083,7 +4091,11 @@ export default function App() {
                     </TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة: لا تحفظي كلمات المرور أو البيانات البنكية أو المعلومات شديدة الحساسية. احذفي أي ذكرى لم تعودي تريدين الاحتفاظ بها.</Text>
                   </View>
-                ) : settingsSection === 'الملفات وقاعدة المعرفة' ? (
+                  </>
+                ) : settingsSection === 'الملفات وقاعدة المعرفة' ? (                  <>
+
+                  <SettingsSectionIllustration title="مكتبة المعرفة" subtitle="ملفاتك ومعلوماتك في مساحة واحدة" symbol="▤" color="#F2C17B" tint="#382B1D" />
+
                   <View style={{ gap: 15, paddingBottom: 22 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>مكتبة معرفة EZRA</Text>
@@ -4187,7 +4199,11 @@ export default function App() {
                     </View>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تنبيه خصوصية: عند طرح سؤال، قد يرسل EZRA مقتطفات محدودة من ملفات المكتبة إلى مزوّد الذكاء الاصطناعي لمحاولة العثور على الإجابة، حتى إذا اختلفت صياغة السؤال عن كلمات الملف. لا تضف كلمات مرور أو بيانات شديدة الحساسية.</Text>
                   </View>
-                ) : settingsSection === 'التحكم بالهاتف' ? (
+                  </>
+                ) : settingsSection === 'التحكم بالهاتف' ? (                  <>
+
+                  <SettingsSectionIllustration title="مركز الجهاز" subtitle="أذونات واضحة وتحكم بموافقتك" symbol="▣" color="#75DCCB" tint="#1B3532" />
+
                   <View style={{ gap: 15, paddingBottom: 24 }}>
                     <View style={{ padding: 17, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>مركز التحكم بالهاتف</Text>
@@ -4271,26 +4287,29 @@ export default function App() {
                         } catch (error) {
                           Alert.alert('تعذّر فتح الإعدادات', String(error));
                         }
-                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#80516F' }}>
+                      }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11, borderWidth: 1, borderColor: '#80516F', backgroundColor: '#1B151E' }}>
                         <Text style={{ color: '#E9B8D8', fontSize: 11, fontWeight: '700' }}>{phonePermissions.accessibility ? 'إدارة خدمة EZRA' : 'تفعيل خدمة EZRA في Android'}</Text>
                       </TouchableOpacity>
                     </View>
                     {([
-                      { key: 'contacts', title: 'جهات الاتصال', detail: 'للعثور على رقم جهة اتصال عند طلب الاتصال أو إرسال رسالة', permission: 'contacts' as const },
-                      { key: 'calls', title: 'إجراء المكالمات مباشرة', detail: 'للاتصال بجهة الاتصال فور طلبك دون فتح شاشة الاتصال', permission: 'calls' as const },
-                      { key: 'sms', title: 'إرسال الرسائل النصية مباشرة', detail: 'لإرسال SMS من شريحة الهاتف بعد تحديد المستلم ونص الرسالة', permission: 'sms' as const },
-                      { key: 'camera', title: 'الكاميرا والفلاش', detail: 'للتأكد من إذن التحكم بكشاف الهاتف فقط؛ لا يلتقط EZRA صورًا من هذا الاختصار', permission: 'camera' as const },
-                      { key: 'microphone', title: 'الميكروفون', detail: 'للتفاعل الصوتي والتعرّف على أوامرك', permission: 'microphone' as const },
-                      { key: 'notifications', title: 'الإشعارات', detail: 'لإظهار إشعار خدمة كلمة التنبيه على Android 13 وما بعده', permission: 'notifications' as const },
+                      { key: 'contacts', title: 'جهات الاتصال', detail: 'للعثور على رقم جهة اتصال عند طلب الاتصال أو إرسال رسالة', permission: 'contacts' as const, icon: '♙', color: '#62A8FF', tint: '#172A45' },
+                      { key: 'camera', title: 'الكاميرا والفلاش', detail: 'للوصول إلى أدوات الكاميرا والفلاش المدعومة', permission: 'camera' as const, icon: '▣', color: '#F4B35D', tint: '#3A2A18' },
+                      { key: 'microphone', title: 'الميكروفون', detail: 'للتفاعل الصوتي والتعرّف على أوامرك', permission: 'microphone' as const, icon: '♫', color: '#F08DBD', tint: '#3A1F30' },
+                      { key: 'notifications', title: 'الإشعارات', detail: 'لإظهار إشعارات EZRA والتذكيرات على Android', permission: 'notifications' as const, icon: '♧', color: '#E8CF68', tint: '#38321A' },
                     ]).map(item => (
-                      <View key={item.key} style={{ padding: 13, borderRadius: 14, backgroundColor: '#1B151E', borderWidth: 1, borderColor: '#493747', gap: 9 }}>
+                      <View key={item.key} style={{ padding: 14, borderRadius: 18, backgroundColor: item.tint + '55', borderWidth: 1, borderColor: item.color + '77', gap: 10 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                          <View style={{ flex: 1, gap: 4 }}>
-                            <Text style={{ color: '#F5EAF2', fontSize: 13, fontWeight: '800', textAlign: 'right' }}>{item.title}</Text>
-                            <Text style={{ color: '#A99AA8', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>{item.detail}</Text>
+                          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10, flex: 1 }}>
+                            <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: item.tint, alignItems: 'center', justifyContent: 'center' }}>
+                              <Text style={{ color: item.color, fontSize: 23, fontWeight: '900' }}>{item.icon}</Text>
+                            </View>
+                            <View style={{ flex: 1, gap: 4 }}>
+                              <Text style={{ color: '#F5F7FC', fontSize: 13, fontWeight: '900', textAlign: 'right' }}>{item.title}</Text>
+                              <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>{item.detail}</Text>
+                            </View>
                           </View>
-                          <View style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 10, backgroundColor: phonePermissions[item.permission] ? '#20352C' : '#38202D' }}>
-                            <Text style={{ color: phonePermissions[item.permission] ? '#A9D7B9' : '#E5B7C8', fontSize: 10, fontWeight: '700' }}>{phonePermissions[item.permission] ? 'مسموح' : 'غير مسموح'}</Text>
+                          <View style={{ paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: phonePermissions[item.permission] ? '#153B32' : '#282B35', borderWidth: 1, borderColor: phonePermissions[item.permission] ? '#35C99F' : '#555D6C' }}>
+                            <Text style={{ color: phonePermissions[item.permission] ? '#64E0BD' : '#AAB2C0', fontSize: 10, fontWeight: '800' }}>{phonePermissions[item.permission] ? 'مسموح' : 'غير مسموح'}</Text>
                           </View>
                         </View>
                         <TouchableOpacity onPress={() => {
@@ -4300,10 +4319,22 @@ export default function App() {
                             void requestPhonePermission(item.permission);
                           }
                         }} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#80516F' }}>
-                          <Text style={{ color: '#E9B8D8', fontSize: 11, fontWeight: '700' }}>{phonePermissions[item.permission] ? 'إدارة الإذن في Android' : 'طلب الإذن'}</Text>
+                          <Text style={{ color: item.color, fontSize: 11, fontWeight: '800' }}>{phonePermissions[item.permission] ? 'إدارة الإذن في Android' : 'طلب الإذن'}</Text>
                         </TouchableOpacity>
                       </View>
                     ))}
+                    <View style={{ flexDirection: 'row-reverse', gap: 9 }}>
+                      <View style={{ flex: 1, padding: 12, borderRadius: 15, backgroundColor: '#10372F', borderWidth: 1, borderColor: '#42D6B7' }}>
+                        <Text style={{ color: '#42D6B7', fontSize: 20, textAlign: 'right' }}>☎</Text>
+                        <Text style={{ color: '#F5F7FC', fontSize: 12, fontWeight: '800', textAlign: 'right' }}>المكالمات</Text>
+                        <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>يفتح تطبيق الهاتف لتراجعي الاتصال وتؤكديه. لا يحتاج إذن اتصال مباشر.</Text>
+                      </View>
+                      <View style={{ flex: 1, padding: 12, borderRadius: 15, backgroundColor: '#29203F', borderWidth: 1, borderColor: '#B59AFF' }}>
+                        <Text style={{ color: '#B59AFF', fontSize: 20, textAlign: 'right' }}>✉</Text>
+                        <Text style={{ color: '#F5F7FC', fontSize: 12, fontWeight: '800', textAlign: 'right' }}>الرسائل</Text>
+                        <Text style={{ color: '#A9B1C0', fontSize: 10, lineHeight: 16, textAlign: 'right' }}>يجهّز الرسالة لتراجعيها وترسليها. لا يحتاج إذن SMS مباشر.</Text>
+                      </View>
+                    </View>
                     <View style={{ padding: 14, borderRadius: 14, backgroundColor: '#1B151E', borderWidth: 1, borderColor: '#493747', gap: 7 }}>
                       <Text style={{ color: '#F2D9E9', fontSize: 13, fontWeight: '800', textAlign: 'right' }}>جرّبي هذه الأوامر الصوتية</Text>
                       <Text style={{ color: '#B9AAB7', fontSize: 11, lineHeight: 19, textAlign: 'right' }}>«اتصل بأمي» · «أرسل رسالة إلى سارة تقول وصلت» · «اضبط منبه الساعة 7 صباحًا» · «شغّل الفلاش» · «ارفع صوت الوسائط» · «افتح إعدادات Wi-Fi» · «اضغط على بحث» · «انزل للأسفل» · «ارجع»</Text>
@@ -4338,7 +4369,32 @@ export default function App() {
                     {Platform.OS !== 'android' ? <Text style={{ color: '#E5B7C8', fontSize: 11, textAlign: 'right' }}>أدوات التحكم هذه مخصصة لنظام Android. ستظل إعدادات التطبيق الأخرى متاحة.</Text> : null}
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>ملاحظة خصوصية: لا يطلب EZRA صلاحية CALL_PHONE أو SEND_SMS؛ الاتصال والرسائل يحتاجان مراجعتك داخل تطبيق الهاتف أو الرسائل. بعض اختصارات النظام قد تختلف حسب إصدار Android والشركة المصنّعة.</Text>
                   </View>
-                ) : settingsSection === 'الذكاء الاصطناعي المتقدم' ? (
+                  </>
+                ) : settingsSection === 'بحث الإنترنت' ? (
+                  <WebSearchHub />
+                ) : settingsSection === 'خدمات Google' ? (
+                  <GoogleAppsHub />
+                ) : settingsSection === 'التقويم' ? (
+                  <DeviceCalendarHub />
+                ) : settingsSection === 'التذكيرات والإشعارات' ? (
+                  <RemindersHub />
+                ) : settingsSection === 'الموقع والطقس والخرائط' ? (
+                  <PhoneServicesHub />
+                ) : settingsSection === 'المنظم اليومي والمهام' ? (
+                  <DailyPlanner />
+                ) : settingsSection === 'الميزات الشخصية' ? (                  <>
+
+                  <SettingsSectionIllustration title="مساحتك الشخصية" subtitle="عافية وعادات واهتمامات تتطور معك" symbol="♡" color="#F28AB8" tint="#3A2030" />
+
+                  <PersonalFeaturesHub
+                    onSpeak={(text, id) => { void speak(text, id); }}
+                    onAskEzra={prompt => { setMessage(prompt); setSettingsVisible(false); setSettingsSection(null); setVoiceHome(false); }}
+                  />
+                  </>
+                ) : settingsSection === 'الذكاء الاصطناعي والنموذج' ? (                  <>
+
+                  <SettingsSectionIllustration title="عقل EZRA" subtitle="اختاري المزود والنموذج وأسلوب الرد" symbol="✦" color="#F2D36F" tint="#38331D" />
+
                   <View style={{ gap: 16, paddingBottom: 24 }}>
                     <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#241625', borderWidth: 1, borderColor: '#68435F', gap: 7 }}>
                       <Text style={{ color: '#F5DDED', fontSize: 18, fontWeight: '800', textAlign: 'right' }}>خصصي طريقة استجابة EZRA</Text>
@@ -4405,6 +4461,7 @@ export default function App() {
                     </TouchableOpacity>
                     <Text style={{ color: '#8F8290', fontSize: 10, lineHeight: 17, textAlign: 'right' }}>تُحفظ اختيارات المزود والنموذج محلياً. حدود الاستخدام المجاني تحددها Google أو Groq وتتغير؛ إذا انتهت الحصة فلن يرفع EZRA الخطة أو يفعّل الفوترة تلقائياً.</Text>
                   </View>
+                  </>
                 ) : settingsSection !== 'voice' ? (
                   <View style={{ flex: 1, minHeight: 250, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
                     <Text style={{ color: '#D58AB8', fontSize: 36 }}>✧</Text>
@@ -4416,6 +4473,7 @@ export default function App() {
                   </View>
                 ) : (
                   <>
+                <SettingsSectionIllustration title="الصوت والاستماع" subtitle="صوت EZRA وطريقة تفاعله معك" symbol="♫" color="#FF9CCB" tint="#3A2030" />
                 <View style={[styles.settingRow, { flexDirection: 'column', alignItems: 'stretch', gap: 10 }]}>
                   <View style={styles.settingCopy}>
                     <Text style={styles.settingTitle}>لغة EZRA</Text>
@@ -4757,7 +4815,7 @@ export default function App() {
                 </View>
               </View>
               <TextInput
-                style={styles.memorySearchInput}
+                style={[styles.memorySearchInput, styles.historySearchInput]}
                 value={historySearch}
                 onChangeText={setHistorySearch}
                 placeholder="ابحث في المحادثات…"
@@ -4861,7 +4919,7 @@ export default function App() {
                     item.sender === 'user' ? styles.userBubble : styles.ezraBubble,
                   ]}
                 >
-                  {!!item.text && <Text selectable style={[styles.messageText, /[\u0590-\u08FF]/.test(item.text) ? styles.rtlMessageText : styles.ltrMessageText]}>{item.text}</Text>}
+                  {!!item.text && (item.sender === 'ezra' ? <EzraMessageContent content={item.text} selectable /> : <Text selectable style={[styles.messageText, /[\u0590-\u08FF]/.test(item.text) ? styles.rtlMessageText : styles.ltrMessageText]}>{item.text}</Text>)}
                   {item.attachment && (
                     <View style={styles.messageAttachment}>
                       {item.attachment.kind === 'image' && !!item.attachment.uri && (
@@ -4979,7 +5037,7 @@ export default function App() {
             accessibilityState={{ selected: isListening }}
             hitSlop={5}
           >
-            <Text style={styles.voiceIcon}>{isListening ? '■' : '♩'}</Text>
+            <Text style={styles.voiceIcon}>{isListening ? '■' : '🎙️'}</Text>
           </TouchableOpacity>
           <TextInput
             style={[
@@ -5044,7 +5102,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  orbSection: { alignItems: 'center', paddingTop: 0, paddingBottom: 10 },
+  orbSection: { alignItems: 'center', justifyContent: 'center', paddingTop: 0, paddingBottom: 0 },
   orbStage: { maxWidth: '100%', alignItems: 'center', justifyContent: 'center' },
   orbRipple: { position: 'absolute', width: 252, height: 252, borderRadius: 126, borderWidth: 1, borderColor: 'rgba(239,133,203,0.46)' },
   orbHalo: { position: 'absolute', width: 224, height: 224, borderRadius: 112, backgroundColor: '#8E3B78', shadowColor: '#E34BB5', shadowOpacity: 0.9, shadowRadius: 32, shadowOffset: { width: 0, height: 0 }, elevation: 18 },
@@ -5075,19 +5133,21 @@ const styles = StyleSheet.create({
   orbWaveform: { height: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 12 },
   orbWaveBar: { width: 3, height: 22, borderRadius: 2, backgroundColor: '#D88BC1', shadowColor: '#D84AAE', shadowOpacity: 0.7, shadowRadius: 6 },
   orbCaption: { color: '#77717E', fontSize: 9, marginTop: 6 },
-  voiceSafe: { flex: 1, backgroundColor: '#08070D' },
+  voiceSafe: { flex: 1, backgroundColor: '#000000' },
   voiceTopActions: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  voiceIdentityMark: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(117,29,73,0.18)', borderWidth: 1, borderColor: 'rgba(164,65,108,0.52)' },
-  voiceIdentityMarkText: { color: '#C66A91', fontSize: 17, fontWeight: '600' },
+  voiceIdentityMark: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#080808', borderWidth: 1, borderColor: '#303030' },
+  voiceIdentityOrbOuter: { width: 21, height: 21, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#A9D9FF', shadowColor: '#62B8FF', shadowOpacity: 0.85, shadowRadius: 8, elevation: 5 },
+  voiceIdentityOrbInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFFFFF', opacity: 0.9 },
+
   voiceBrand: { alignItems: 'center', justifyContent: 'center', gap: 3 },
-  voiceBrandName: { color: '#A83B68', fontSize: 20, fontWeight: '800', letterSpacing: 5 },
+  voiceBrandName: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: 5 },
   voiceBrandStatus: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   voiceBrandDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#9C8B9A' },
   voiceBrandDotOnline: { backgroundColor: '#79C99A' },
   voiceBrandDotOffline: { backgroundColor: '#D66B78' },
   voiceBrandStatusText: { color: '#817583', fontSize: 7, letterSpacing: 1.7 },
-  voiceTopButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: 'rgba(36,24,38,0.72)', borderWidth: 1, borderColor: '#493044' },
-  voiceTopButtonText: { color: '#BFA4BA', fontSize: 11 },
+  voiceTopButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: '#080808', borderWidth: 1, borderColor: '#303030' },
+  voiceTopButtonText: { color: '#FFFFFF', fontSize: 18, lineHeight: 22 },
   settingsBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.76)', justifyContent: 'flex-end' },
   settingsPanel: { height: '90%', maxHeight: '92%', flexShrink: 1, backgroundColor: colors.surface, borderTopLeftRadius: radius.panel, borderTopRightRadius: radius.panel, borderWidth: 1, borderColor: colors.border, padding: spacing.xxl, paddingBottom: spacing.lg },
   settingsScroll: { flex: 1, minHeight: 0 },
@@ -5100,18 +5160,25 @@ const styles = StyleSheet.create({
   rateButton: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#38263A', alignItems: 'center', justifyContent: 'center' },
   rateButtonText: { color: '#F0C9E4', fontSize: 21 },
   settingsFootnote: { color: '#827684', fontSize: 10, textAlign: 'right', marginTop: 18, lineHeight: 17 },
-  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 24, paddingBottom: 8, paddingHorizontal: 20, backgroundColor: '#08070D' },
-  mainTabBar: { width: '100%', minHeight: 64, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: colors.borderSubtle, backgroundColor: colors.backgroundRaised, borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, marginTop: spacing.sm },
+  voiceHome: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingBottom: 4, paddingHorizontal: 16, backgroundColor: '#000000' },
+  mainTabBar: { width: '100%', minHeight: 60, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: '#242424', backgroundColor: '#080808', borderRadius: radius.lg, paddingHorizontal: spacing.sm, paddingVertical: 6, marginTop: spacing.xs },
   mainTab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs, borderRadius: radius.md },
-  mainTabActive: { backgroundColor: 'rgba(173,75,143,0.16)', borderWidth: 1, borderColor: colors.borderStrong },
+  mainTabActive: { backgroundColor: '#151515', borderWidth: 1, borderColor: '#363636' },
   mainTabIcon: { color: '#897888', fontSize: 19, lineHeight: 22 },
-  mainTabIconActive: { color: '#F0A5D4' },
+  mainTabIconActive: { color: '#FFFFFF' },
   mainTabLabel: { color: '#8E7D8E', fontSize: 10, fontWeight: '500' },
-  mainTabLabelActive: { color: '#F0C5E2', fontWeight: '700' },
+  mainTabLabelActive: { color: '#FFFFFF', fontWeight: '700' },
 
-  voiceOrbWrap: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  voiceStateBlock: { width: '100%', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8, paddingTop: 2, paddingBottom: 10 },
-  voiceStateEnglish: { color: '#FFF0FA', fontSize: 25, lineHeight: 32, fontWeight: '800', letterSpacing: 0.15, textAlign: 'center' },
+  voiceOrbWrap: { flex: 1, minHeight: 232, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  voiceStateBlock: { width: '100%', minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingTop: 0, paddingBottom: 2 },
+  voiceStateLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  voiceStateDot: { width: 8, height: 8, borderRadius: 4 },
+  voiceStateDotListening: { backgroundColor: '#2F9BFF', shadowColor: '#2F9BFF', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotThinking: { backgroundColor: '#FFD34E', shadowColor: '#FFD34E', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotSpeaking: { backgroundColor: '#FF4FC3', shadowColor: '#FF4FC3', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotRetrying: { backgroundColor: '#FF983D', shadowColor: '#FF983D', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateDotReady: { backgroundColor: '#58D68D', shadowColor: '#58D68D', shadowOpacity: 0.9, shadowRadius: 8 },
+  voiceStateEnglish: { color: '#FFFFFF', fontSize: 16, lineHeight: 24, fontWeight: '800', letterSpacing: 2.2, textAlign: 'center' },
   voiceStateArabic: { color: '#D8C2D5', fontSize: 20, lineHeight: 28, fontWeight: '500', textAlign: 'center' },
 
   voiceMicWrap: { width: 132, height: 132, alignItems: 'center', justifyContent: 'center' },
@@ -5143,50 +5210,54 @@ const styles = StyleSheet.create({
   authButtonDisabled: { opacity: 0.6 },
   authButtonText: { color: '#171219', fontSize: 12, fontWeight: '700', letterSpacing: 2 },
   authFootnote: { color: '#68636E', fontSize: 10, letterSpacing: 0.6, marginTop: 20 },
-  safe: { flex: 1, backgroundColor: '#101014' },
-  container: { flex: 1, backgroundColor: '#101014' },
+  safe: { flex: 1, backgroundColor: '#000000' },
+  container: { flex: 1, backgroundColor: '#000000' },
   header: {
-    minHeight: 88,
+    minHeight: 82,
     paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
     flexDirection: 'row-reverse',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     rowGap: 10,
-    backgroundColor: 'rgba(14,5,12,0.72)',
+    backgroundColor: '#000000',
   },
   brand: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   avatar: {
-    width: 43,
-    height: 43,
+    width: 42,
+    height: 42,
     borderRadius: 15,
-    backgroundColor: '#29212B',
+    backgroundColor: '#172447',
     borderWidth: 1,
-    borderColor: '#A77A9B',
+    borderColor: '#668BFF',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#4777FF',
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 5,
   },
-  avatarText: { color: '#E7B9D8', fontSize: 23, fontWeight: '600' },
-  name: { color: '#D96B98', fontSize: 25, letterSpacing: 4, fontWeight: '700' },
-  headerActionText: { color: '#E7C7D8', fontSize: 11, fontWeight: '600' },
-  logoutIconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(65,35,53,0.72)', borderWidth: 1, borderColor: '#70445D' },
-  logoutIconText: { color: '#E7B9D8', fontSize: 20, lineHeight: 22 },
+  avatarText: { color: '#FFFFFF', fontSize: 22, fontWeight: '600' },
+  name: { color: '#F5F7FF', fontSize: 24, letterSpacing: 3.2, fontWeight: '700' },
+  headerActionText: { color: '#DCE3F5', fontSize: 11, fontWeight: '600' },
+  logoutIconButton: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#141821', borderWidth: 1, borderColor: '#30394D' },
+  logoutIconText: { color: '#DCE3F5', fontSize: 20, lineHeight: 22 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   onlineDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#9EBD9D' },
   status: { color: '#96919D', fontSize: 9, letterSpacing: 0.6 },
   headerActions: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
-  historyButton: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 22, backgroundColor: 'rgba(54,31,45,0.76)', borderWidth: 1, borderColor: '#654052' },
+  historyButton: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20, backgroundColor: '#11151D', borderWidth: 1, borderColor: '#30394D' },
   newChatButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 22,
-    backgroundColor: 'rgba(75,35,58,0.86)',
+    borderRadius: 20,
+    backgroundColor: '#20366F',
     borderWidth: 1,
-    borderColor: '#9B587A',
+    borderColor: '#5478D9',
   },
-  newChatText: { color: '#E7B9D8', fontSize: 9, letterSpacing: 0.8 },
+  newChatText: { color: '#E7EDFF', fontSize: 9, letterSpacing: 0.8 },
   privateTag: {
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -5197,23 +5268,31 @@ const styles = StyleSheet.create({
   },
   privateText: { color: '#D5A9CC', fontSize: 9, letterSpacing: 1.2 },
   historyBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end' },
-  historyPanel: { height: '78%', backgroundColor: '#15131A', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: '#493849', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
+  historyPanel: { height: '82%', backgroundColor: '#090B10', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: '#28334A', paddingHorizontal: 18, paddingTop: 20, paddingBottom: 28 },
   historyHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   historyHeadingWrap: { alignItems: 'flex-end', flex: 1 },
-  historyTitle: { color: '#F5F0F5', fontSize: 19, fontWeight: '700' },
-  historySubtitle: { color: '#918B98', fontSize: 11, marginTop: 5 },
-  historyClose: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#29212B', alignItems: 'center', justifyContent: 'center' },
-  historyCloseText: { color: '#E7B9D8', fontSize: 25, lineHeight: 28 },
-  historyEmpty: { color: '#A69BAA', textAlign: 'center', marginTop: 45, fontSize: 13 },
-  historyItem: { padding: 15, marginBottom: 9, borderRadius: 14, backgroundColor: '#211F27', borderWidth: 1, borderColor: '#39323D' },
+  historyTitle: { color: '#FFFFFF', fontSize: 19, fontWeight: '800' },
+  historySearchInput: { backgroundColor: '#111722', borderColor: '#2E3B55', color: '#FFFFFF' },
+
+  historySubtitle: { color: '#9299A8', fontSize: 11, marginTop: 5 },
+
+  historyClose: { width: 36, height: 36, borderRadius: 13, backgroundColor: '#17233D', borderWidth: 1, borderColor: '#344B79', alignItems: 'center', justifyContent: 'center' },
+
+  historyCloseText: { color: '#AFC5FF', fontSize: 25, lineHeight: 28 },
+
+  historyEmpty: { color: '#A3ADBF', textAlign: 'center', marginTop: 45, fontSize: 13 },
+
+  historyItem: { padding: 15, marginBottom: 9, borderRadius: 16, backgroundColor: '#121722', borderWidth: 1, borderColor: '#273247' },
   historyItemRow: { flexDirection: 'row-reverse', alignItems: 'stretch', gap: 8, marginBottom: 9 },
   historyItemOpen: { flex: 1, marginBottom: 0 },
   historyDeleteButton: { paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center', borderRadius: 12, backgroundColor: '#38252B', borderWidth: 1, borderColor: '#63404B' },
   historyDeleteText: { color: '#E7B9D8', fontSize: 10, fontWeight: '600' },
-  historyItemActive: { borderColor: '#B58DAE', backgroundColor: '#2B202D' },
-  historyDate: { color: '#A98BA5', fontSize: 10, textAlign: 'right', marginBottom: 7 },
+  historyItemActive: { borderColor: '#6487E8', backgroundColor: '#19243A' },
+  historyDate: { color: '#8FA6D8', fontSize: 10, textAlign: 'right', marginBottom: 7 },
+
   historyItemTitle: { color: '#F1ECF2', fontSize: 13, lineHeight: 20, textAlign: 'right' },
-  historyCurrent: { color: '#D5A9CC', fontSize: 10, textAlign: 'right', marginTop: 7 },
+  historyCurrent: { color: '#AFC5FF', fontSize: 10, textAlign: 'right', marginTop: 7 },
+
   memoryPanel: { height: '88%', backgroundColor: '#15131A', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: '#493849', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 },
   memoryNotice: { color: '#A69BAA', fontSize: 11, lineHeight: 18, textAlign: 'right', marginBottom: 10 },
   memoryInput: { minHeight: 76, maxHeight: 120, color: '#F5F0F5', backgroundColor: '#211F27', borderWidth: 1, borderColor: '#493849', borderRadius: 13, padding: 12, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl', fontSize: 12 },
@@ -5235,15 +5314,15 @@ const styles = StyleSheet.create({
   memoryReject: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9, backgroundColor: '#49313A' },
   memoryDelete: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9, backgroundColor: '#38252B' },
   memoryActionText: { color: '#E7B9D8', fontSize: 10, fontWeight: '600' },
-  assistantModeWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm, backgroundColor: colors.background, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  assistantModeWrap: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm, backgroundColor: '#000000', borderBottomWidth: 1, borderBottomColor: '#20232B' },
   assistantModeHeading: { alignItems: 'flex-end', gap: 3 },
-  assistantModeTitle: { color: colors.textPrimary, fontSize: 12, fontWeight: '800' },
-  assistantModeDescription: { color: colors.textSecondary, fontSize: 10, textAlign: 'right' },
+  assistantModeTitle: { color: '#F4F6FB', fontSize: 12, fontWeight: '700' },
+  assistantModeDescription: { color: '#9299A8', fontSize: 10, textAlign: 'right' },
   assistantModeOptions: { flexDirection: 'row-reverse', gap: spacing.xs },
-  assistantModeChip: { flex: 1, minHeight: 40, paddingHorizontal: spacing.xs, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  assistantModeChipActive: { backgroundColor: colors.accentDeep, borderColor: colors.accentBright },
-  assistantModeChipText: { color: colors.textSecondary, fontSize: 10, fontWeight: '700', textAlign: 'center' },
-  assistantModeChipTextActive: { color: colors.textPrimary },
+  assistantModeChip: { flex: 1, minHeight: 40, paddingHorizontal: spacing.xs, borderRadius: 14, borderWidth: 1, borderColor: '#292E3A', backgroundColor: '#11141A', alignItems: 'center', justifyContent: 'center' },
+  assistantModeChipActive: { backgroundColor: '#1D3269', borderColor: '#6488F5' },
+  assistantModeChipText: { color: '#AAB1C0', fontSize: 10, fontWeight: '600', textAlign: 'center' },
+  assistantModeChipTextActive: { color: '#FFFFFF' },
   assistantModeSafety: { color: colors.textSecondary, fontSize: 9, lineHeight: 15, textAlign: 'right' },
   learningToolsButton: { alignSelf: 'flex-end', minHeight: 38, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.accentBright, backgroundColor: colors.surface, justifyContent: 'center' },
   learningToolsButtonText: { color: colors.accentBright, fontSize: 10, fontWeight: '800' },
@@ -5254,11 +5333,13 @@ const styles = StyleSheet.create({
   modeSuggestionText: { color: colors.textPrimary, fontSize: 10, textAlign: 'right' },
   line: { height: 1, backgroundColor: '#26242C' },
   welcome: { paddingHorizontal: 24, paddingTop: 22, paddingBottom: 6, alignItems: 'flex-end' },
-  welcomeSmall: { color: '#B58DAE', fontSize: 10, marginBottom: 10, textAlign: 'right' },
-  welcomeTitle: { color: '#F5F0F5', fontSize: 27, fontWeight: '600', textAlign: 'right' },
-  welcomeSubtitle: { color: '#918B98', fontSize: 13, marginTop: 7, textAlign: 'right' },
-  chat: { flex: 1, backgroundColor: '#0B050A' },
-  chatContent: { paddingHorizontal: 18, paddingTop: 24, paddingBottom: 24, gap: 20, flexGrow: 1 },
+  welcomeSmall: { color: '#8EA8F7', fontSize: 10, marginBottom: 10, textAlign: 'right' },
+  welcomeTitle: { color: '#F5F7FC', fontSize: 27, fontWeight: '600', textAlign: 'right' },
+  welcomeSubtitle: { color: '#9299A8', fontSize: 13, marginTop: 7, textAlign: 'right' },
+  chat: { flex: 1, backgroundColor: '#000000' },
+  chatContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 30, gap: 20, flexGrow: 1 },
+  
+  
   messageRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-end', gap: 9 },
   userRow: { justifyContent: 'flex-end' },
   miniAvatar: { width: 30, height: 30, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
@@ -5266,21 +5347,25 @@ const styles = StyleSheet.create({
   miniAvatarText: { color: '#F0B6DD', fontWeight: '800', fontSize: 14 },
   userAvatar: { backgroundColor: '#51263F', borderColor: '#B96891' },
   userAvatarText: { color: '#FFE8F4', fontWeight: '800', fontSize: 13 },
-  messageColumn: { maxWidth: '84%', minWidth: 0, flexShrink: 1, gap: 6 },
-  messageSenderLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1.15, marginBottom: 1 },
+  messageColumn: { maxWidth: '89%', minWidth: 0, flexShrink: 1, gap: 7 },
+  messageSenderLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.7, marginBottom: 1 }, 
   ezraSenderLabel: { color: '#D28AB8', alignSelf: 'flex-start', paddingLeft: 3 },
   userSenderLabel: { color: '#E6A3C5', alignSelf: 'flex-end', paddingRight: 3 },
-  messageBubble: { maxWidth: '100%', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.xl, borderWidth: 1 },
-  ezraBubble: { backgroundColor: colors.surface, borderColor: colors.border, borderBottomLeftRadius: radius.xs, borderTopLeftRadius: radius.lg },
-  userBubble: { backgroundColor: colors.accentDeep, borderColor: colors.accent, borderBottomRightRadius: radius.xs, borderTopRightRadius: radius.lg },
-  messageText: { color: '#F7EAF2', fontSize: 15, lineHeight: 27, flexShrink: 1 },
+  messageBubble: { maxWidth: '100%', paddingHorizontal: 15, paddingVertical: 13, borderRadius: 21, borderWidth: 1 },
+  ezraBubble: { backgroundColor: '#11141B', borderColor: '#252B39', borderBottomLeftRadius: 7, borderTopLeftRadius: 21 }, 
+  userBubble: { backgroundColor: '#1B2B50', borderColor: '#3C5FA8', borderBottomRightRadius: 7, borderTopRightRadius: 21 }, 
+  messageText: { color: '#F5F6FA', fontSize: 15, lineHeight: 27, flexShrink: 1 }, 
   rtlMessageText: { textAlign: 'right', writingDirection: 'rtl' },
   ltrMessageText: { textAlign: 'left', writingDirection: 'ltr' },
-  messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 1 },
-  speakButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
-  speakText: { color: '#D9A4C2', fontSize: 11, fontWeight: '600' },
-  copyButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(198,139,170,0.09)', borderWidth: 1, borderColor: 'rgba(198,139,170,0.22)' },
-  copyButtonText: { color: '#D9A4C2', fontSize: 11, fontWeight: '600' },
+  messageTools: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap', marginTop: 3, marginLeft: 2 },
+  speakButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(89,130,232,0.10)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.25)' },
+
+  speakText: { color: '#AFC5FF', fontSize: 11, fontWeight: '600' },
+
+  copyButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(89,130,232,0.10)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.25)' },
+
+  copyButtonText: { color: '#AFC5FF', fontSize: 11, fontWeight: '600' },
+
   messageAttachment: { gap: 7, marginTop: 9, maxWidth: '100%' },
   messageImagePreview: { width: 184, height: 132, borderRadius: 12, backgroundColor: '#211923' },
   attachmentChip: {
@@ -5293,7 +5378,8 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   attachmentDetails: { flex: 1, minWidth: 0, gap: 2 },
-  attachmentIcon: { color: '#D5A9CC', fontSize: 17 },
+  attachmentIcon: { color: '#AFC5FF', fontSize: 17 },
+
   attachmentName: { color: '#E8DCE8', fontSize: 11, maxWidth: 190 },
   attachmentSize: { color: '#A995A8', fontSize: 9 },
   pendingImagePreview: { width: 58, height: 58, borderRadius: 9, backgroundColor: '#302331' },
@@ -5323,43 +5409,55 @@ const styles = StyleSheet.create({
   pendingText: { color: '#D5C5D5', fontSize: 11, flex: 1 },
   removeAttachment: { color: '#E7B9D8', fontSize: 21, paddingHorizontal: 6 },
   composer: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
+    marginHorizontal: 12,
+    marginTop: 7,
+    marginBottom: 10,
     minHeight: 64,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: colors.surfaceGlass,
+    backgroundColor: '#10131A',
     borderWidth: 1,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.pill,
+    borderColor: '#34415C',
+    borderRadius: 25,
     gap: spacing.xs,
-    ...shadows.softGlow,
+    shadowColor: '#496BCE',
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 3,
   },
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 18, paddingVertical: 8 },
-  typingBubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#201720', borderWidth: 1, borderColor: '#50364A' },
-  typingText: { color: '#D8A7C2', fontSize: 12 },
-  composerAction: { width: 36, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(213,169,204,0.08)' },
-  attachText: { color: '#D8A7C2', fontSize: 25, lineHeight: 29, fontWeight: '400' },
-  input: { flex: 1, minWidth: 0, color: colors.textPrimary, ...typography.input, minHeight: 44, maxHeight: 112, paddingHorizontal: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, textAlignVertical: 'center' },
+  typingBubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#151C2B', borderWidth: 1, borderColor: '#354A78' },
+  typingText: { color: '#AFC3FF', fontSize: 12 },
+  composerAction: { width: 36, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(89,130,232,0.12)', borderWidth: 1, borderColor: 'rgba(104,145,245,0.22)' },
+
+  attachText: { color: '#AFC5FF', fontSize: 25, lineHeight: 29, fontWeight: '400' },
+
+  input: { flex: 1, minWidth: 0, color: '#F7F8FC', ...typography.input, minHeight: 44, maxHeight: 112, paddingHorizontal: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, textAlignVertical: 'center' }, 
   rtlInput: { textAlign: 'right', writingDirection: 'rtl' },
   ltrInput: { textAlign: 'left', writingDirection: 'ltr' },
-  voiceButton: { width: 38, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 13, backgroundColor: 'rgba(213,169,204,0.08)' },
-  voiceButtonActive: { backgroundColor: '#493449', borderWidth: 1, borderColor: '#D45E91' },
-  voiceIcon: { color: '#D5A9CC', fontSize: 21 },
+  voiceButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#293E9B', borderWidth: 1, borderColor: '#7794FF', shadowColor: '#5478FF', shadowOpacity: 0.62, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 }, 
+  voiceButtonActive: { backgroundColor: '#B82E83', borderWidth: 1, borderColor: '#FF9AD8', shadowColor: '#FF4DB8', shadowOpacity: 0.82, shadowRadius: 16, elevation: 10 }, 
+  voiceIcon: { color: '#FFFFFF', fontSize: 23, lineHeight: 28, fontWeight: '600', textAlign: 'center' }, 
   clearInputButton: { width: 25, height: 30, alignItems: 'center', justifyContent: 'center' },
-  clearInputText: { color: '#A995A8', fontSize: 21, lineHeight: 24 },
+  clearInputText: { color: '#929DB2', fontSize: 21, lineHeight: 24 },
+
   sendButton: {
-    width: 43,
-    height: 43,
-    borderRadius: 15,
-    backgroundColor: colors.accent,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: '#315EDB',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.accentBright,
+    borderColor: '#83A0FF',
+    shadowColor: '#4777FF',
+    shadowOpacity: 0.42,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 5,
   },
   sendButtonDisabled: { backgroundColor: '#493342', borderColor: '#604357', opacity: 0.62 },
   sendIcon: { color: '#FFF4FA', fontSize: 22, fontWeight: '700' },
@@ -5376,3 +5474,9 @@ const styles = StyleSheet.create({
 
 
 // CI: rebuild the current integrated Android test APK.
+
+
+/** Arabic font files are embedded by the expo-font config plugin at native build time. */
+export default function App() {
+  return <AppContent />;
+}

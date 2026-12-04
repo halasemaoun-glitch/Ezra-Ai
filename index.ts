@@ -1,12 +1,6 @@
 import { registerRootComponent } from 'expo';
-import { install } from 'react-native-quick-crypto';
+import App from './App';
 
-// Install WebCrypto before loading App.tsx and any modules (such as Supabase)
-// that may access crypto.subtle during module initialization.
-install();
-
-// Deliberately require App only after install(): static imports are evaluated
-// before this file's body, so a static App import would run too early.
-const App = require('./App').default;
-
+// Use Expo's standard static root registration. The app and its default export
+// are resolved by Metro at bundle time, not by a deferred runtime require.
 registerRootComponent(App);

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Linking, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 import { DENTAL_CLINICAL_CASES, type DentalClinicalCase } from '../study/clinicalCases';
 
 export { CLINICAL_CASE_COUNT } from '../study/clinicalCases';

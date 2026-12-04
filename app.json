@@ -20,9 +20,23 @@
       },
       "package": "com.halasemaoun.ezra",
       "versionCode": 1,
-      "permissions": ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+      "permissions": [
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/noto-sans-arabic/400Regular/NotoSansArabic_400Regular.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/500Medium/NotoSansArabic_500Medium.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/600SemiBold/NotoSansArabic_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/noto-sans-arabic/700Bold/NotoSansArabic_700Bold.ttf"
+          ]
+        }
+      ],
       [
         "expo-speech-recognition",
         {
@@ -38,7 +52,20 @@
         }
       ],
       "./plugins/withEzraWakeWord",
-      "react-native-quick-crypto"
+      "react-native-quick-crypto",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "يسمح EZRA باستخدام موقعك أثناء استعمال التطبيق لعرض الطقس والأماكن القريبة وفتح الخرائط."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "يسمح EZRA بقراءة تقاويم جهازك وإضافة المواعيد التي تطلبينها."
+        }
+      ]
     ],
     "extra": {
       "eas": {

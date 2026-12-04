@@ -3,14 +3,13 @@ import {
   ActivityIndicator,
   Pressable,
   StyleProp,
-  Text,
-  TextInput,
   TextInputProps,
   TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
 import { colors, componentTokens, iconography, radius, shadows, spacing, typography, EzraIconName, EzraTextVariant } from '../theme';
+import { EzraFontText as Text, EzraFontTextInput as TextInput } from './EzraFont';
 
 export function EzraText({
   variant = 'body',

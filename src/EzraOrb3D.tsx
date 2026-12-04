@@ -29,10 +29,15 @@ uniform vec3 uBaseColor;
 uniform vec3 uAccentColor;
 uniform vec3 uGlowColor;
 
+vec3 hsvToRgb(float hue) {
+  vec3 rgb = clamp(abs(mod(hue * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  return mix(vec3(1.0), rgb, 0.88);
+}
+
 void main() {
   vec2 p = (gl_FragCoord.xy * 2.0 - uResolution) / min(uResolution.x, uResolution.y);
   float radial = length(p);
-  vec3 background = vec3(0.018, 0.009, 0.025);
+  vec3 background = vec3(0.0);
 
   // Each state has its own rhythm: quiet breathing, listening response,
   // slow thought cycles, and a lively speaking cadence.
@@ -53,14 +58,17 @@ void main() {
   float farBloom = exp(-pow((radial - 1.035) * 4.6, 2.0));
   float haloBreath = 0.94 + 0.06 * sin(uTime * (uMode > 2.5 ? 4.0 : uMode > 1.5 ? 0.7 : 1.25));
   float auraAngle = atan(p.y, p.x);
+  // Move smoothly through a new dominant hue every two seconds; avoid hard color jumps.
+  float paletteHue = mod(uTime / 2.0, 6.0) / 6.0;
+  vec3 rainbowGlow = hsvToRgb(paletteHue);
   float lightRays = 0.5 + 0.5 * sin(auraAngle * 9.0 + uTime * 0.24);
   float rayMask = exp(-pow((radial - 0.99) * 2.4, 2.0));
-  background += uGlowColor * outerHaze * (0.16 + auraActivity * 0.11) * haloBreath;
-  background += uAccentColor * midHaze * (0.035 + auraActivity * 0.045);
-  background += uGlowColor * corona * (0.075 + auraActivity * 0.075);
-  background += uAccentColor * farBloom * (0.018 + auraActivity * 0.026);
-  background += uAccentColor * innerAura * 0.035;
-  background += uGlowColor * rayMask * lightRays * (0.012 + stateActivity * 0.018);
+  background += rainbowGlow * outerHaze * (0.20 + auraActivity * 0.15) * haloBreath;
+  background += rainbowGlow * midHaze * (0.045 + auraActivity * 0.055);
+  background += rainbowGlow * corona * (0.09 + auraActivity * 0.09);
+  background += rainbowGlow * farBloom * (0.025 + auraActivity * 0.035);
+  background += rainbowGlow * innerAura * 0.045;
+  background += rainbowGlow * rayMask * lightRays * (0.018 + stateActivity * 0.024);
   // Three close energy rings shimmer around the orb without leaving the mobile viewport.
   float ringTravel = uMode > 1.5 ? 0.009 : 0.016;
   float ringPhase = radial - (0.895 + ringTravel * sin(uTime * (uMode > 2.5 ? 3.1 : 2.0)));
@@ -68,7 +76,7 @@ void main() {
   float ringTwo = exp(-pow((radial - 0.935 - ringTravel * 0.72 * sin(uTime * 1.55 + 1.2)) * 42.0, 2.0));
   float ringThree = exp(-pow((radial - 0.975 - ringTravel * 0.48 * sin(uTime * 1.25 + 2.1)) * 36.0, 2.0));
   float ringStrength = (0.018 + stateActivity * 0.112) * (0.72 + 0.28 * sin(uTime * (uMode > 2.5 ? 5.4 : 2.2)));
-  background += uAccentColor * (ringOne * ringStrength + ringTwo * ringStrength * 0.72 + ringThree * ringStrength * 0.48);
+  background += rainbowGlow * (ringOne * ringStrength + ringTwo * ringStrength * 0.72 + ringThree * ringStrength * 0.48);
 
   // Two travelling wave fronts create a gentle outward energy ripple.
   float wavePhaseA = fract(uTime * (uMode > 2.5 ? 0.22 : 0.105));
@@ -80,7 +88,7 @@ void main() {
   float waveA = exp(-pow((radial - waveRadiusA) * 105.0, 2.0)) * waveFadeA;
   float waveB = exp(-pow((radial - waveRadiusB) * 105.0, 2.0)) * waveFadeB;
   float waveStrength = 0.025 + stateActivity * 0.055;
-  background += uGlowColor * (waveA + waveB) * waveStrength;
+  background += rainbowGlow * (waveA + waveB) * waveStrength;
 
   // Fourteen orbiting sparks use offset elliptical paths, subtle trails and individual twinkles.
   for (int i = 0; i < 14; i++) {
@@ -97,15 +105,19 @@ void main() {
     float particleGlow = exp(-pow(length(p - orbitPoint) / particleSize, 2.0));
     float trailGlow = exp(-pow(length(p - trailPoint) / (particleSize * 0.48), 2.0)) * (1.0 - trailAlong) * 0.48;
     float twinkle = 0.72 + 0.28 * sin(uTime * (2.1 + mod(fi, 4.0)) + fi * 2.3);
-    vec3 particleColor = mod(fi, 2.0) < 1.0 ? uAccentColor : uGlowColor;
+    vec3 particleColor = hsvToRgb(fract(paletteHue + fi * 0.012));
     background += particleColor * (particleGlow + trailGlow) * twinkle * (0.20 + stateActivity * 0.34);
   }
 
   vec3 rayOrigin = vec3(0.0, 0.0, 2.75);
   vec3 rayDirection = normalize(vec3(p * 1.02, -2.45));
-  float breathRate = uMode > 2.5 ? 2.7 : uMode > 1.5 ? 0.48 : 0.72;
-  float breath = sin(uTime * breathRate) * (0.006 + stateActivity * 0.006);
-  float radius = 0.91 + breath + uEnergy * 0.009;
+  float breathRate = uMode > 2.5 ? 2.7 : uMode > 1.5 ? 1.05 : uMode > 0.5 ? 1.65 : 1.15;
+  float breath = sin(uTime * breathRate) * (0.024 + stateActivity * 0.016);
+  float silhouetteAngle = atan(p.y, p.x);
+  float liquidContour = sin(silhouetteAngle * 2.0 + uTime * 1.35) * 0.032
+    + sin(silhouetteAngle * 3.0 - uTime * 0.92 + 1.1) * 0.018
+    + sin(silhouetteAngle * 5.0 + uTime * 0.68) * 0.009;
+  float radius = 0.91 + breath + liquidContour + uEnergy * 0.020;
   float b = dot(rayOrigin, rayDirection);
   float c = dot(rayOrigin, rayOrigin) - radius * radius;
   float discriminant = b * b - c;
@@ -153,9 +165,9 @@ void main() {
 
   // Surface currents use a different tempo for each state: calm at rest,
   // responsive while listening, deliberate while thinking, and vivid in speech.
-  float surfaceRate = uMode > 2.5 ? 0.58 : uMode > 1.5 ? 0.105 : uMode > 0.5 ? 0.28 + uEnergy * 0.42 : 0.19;
+  float surfaceRate = uMode > 2.5 ? 0.82 : uMode > 1.5 ? 0.38 : uMode > 0.5 ? 0.55 + uEnergy * 0.52 : 0.48;
   float surfaceTime = uTime * surfaceRate;
-  float surfaceWarp = uMode > 2.5 ? 1.22 : uMode > 1.5 ? 0.72 : uMode > 0.5 ? 0.92 + uEnergy * 0.34 : 0.78;
+  float surfaceWarp = uMode > 2.5 ? 1.42 : uMode > 1.5 ? 1.05 : uMode > 0.5 ? 1.18 + uEnergy * 0.42 : 1.12;
   float warp = sin(surface.x * 3.2 + surface.z * 2.7 + surfaceTime * 0.12) * 0.11 * surfaceWarp;
   vec3 fluid = surface + vec3(warp, warp * 0.7, -warp);
   float flowA = sin(fluid.x * 8.0 + fluid.y * 5.5 - fluid.z * 7.0 + surfaceTime * 0.34);
@@ -173,25 +185,28 @@ void main() {
   float filamentB = sin(fluid.y * 21.0 - fluid.z * 15.0 + surfaceTime * 0.29);
   float microFilament = pow(max(0.0, filamentA * filamentB), 7.0);
 
-  vec3 body = mix(uBaseColor, uAccentColor, 0.12 + fluidVein * 0.54 + cloud * 0.18);
-  body = mix(body, uGlowColor, innerCurrent * 0.22);
-  body += uGlowColor * abs(heightField) * 0.035;
+  float spectrumHue = fract(paletteHue + atan(surface.z, surface.x) / 6.28318 * 0.012 + surface.y * 0.004 + turbulence * 0.003);
+  vec3 rainbowBody = hsvToRgb(spectrumHue);
+  vec3 rainbowHighlight = hsvToRgb(fract(spectrumHue + 0.12));
+  vec3 body = mix(rainbowBody, rainbowHighlight, 0.16 + fluidVein * 0.24 + cloud * 0.12);
+  body = mix(body, vec3(1.0), innerCurrent * 0.08);
+  body += rainbowHighlight * abs(heightField) * 0.045;
   vec3 color = body * (0.16 + diffuse * 1.08 + fillDiffuse * 0.16);
   float rimLight = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.1);
-  color += uGlowColor * (fresnel * 0.82 + rimLight * 0.34 + fluidVein * (0.13 + uEnergy * 0.20));
+  color += rainbowHighlight * (fresnel * 0.82 + rimLight * 0.34 + fluidVein * (0.13 + uEnergy * 0.20));
   color += vec3(1.0, 0.82, 0.97) * specular * 1.18;
   color += vec3(1.0, 0.88, 1.0) * fillSpecular * 0.34;
-  color += uAccentColor * broadSpecular * 0.28;
-  color += mix(uAccentColor, uGlowColor, cloud) * cloud * 0.12;
-  color += mix(uGlowColor, uAccentColor, cloud) * microFilament * (0.045 + uEnergy * 0.035);
+  color += rainbowGlow * broadSpecular * 0.24;
+  color += rainbowHighlight * cloud * 0.12;
+  color += rainbowHighlight * microFilament * (0.045 + uEnergy * 0.035);
   // A restrained grazing highlight makes the glass-like edge read as a solid volume.
   color += vec3(1.0, 0.76, 0.94) * pow(max(dot(reflect(-fillDirection, normal), viewDirection), 0.0), 76.0) * 0.18;
 
   // A layered inner glow gives the sphere depth; microphone energy gently lifts its core.
   float coreFalloff = exp(-dot(position.xy, position.xy) * 4.6);
   float core = coreFalloff * (0.10 + uEnergy * 0.30 + uPulse * 0.035);
-  color += uAccentColor * core;
-  color += uGlowColor * exp(-dot(position.xy, position.xy) * 1.85) * (0.045 + uPulse * 0.045);
+  color += rainbowBody * core;
+  color += rainbowHighlight * exp(-dot(position.xy, position.xy) * 1.85) * (0.045 + uPulse * 0.045);
   color = pow(max(color, 0.0), vec3(0.88));
 
   gl_FragColor = vec4(color, 1.0);
@@ -367,7 +382,7 @@ export default function EzraOrb3D({ status, level = 0 }: OrbStatus) {
         const pulse = smoothedPulse;
         const time = reducedMotionRef.current ? 0 : (timestamp - startTime) / 1000;
 
-        gl.clearColor(0.018, 0.009, 0.025, 1);
+        gl.clearColor(0.0, 0.0, 0.0, 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.useProgram(program);
         gl.uniform1f(timeLocation, time);

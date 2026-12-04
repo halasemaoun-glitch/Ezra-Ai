@@ -3,10 +3,26 @@ name: EZRA Android preview
 on:
   workflow_dispatch:
 
+  push:
+    branches:
+      - ezra/settings-illustrated-features
+    paths:
+      - '.github/workflows/eas-preview.yml'
+      - 'App.tsx'
+      - 'index.ts'
+      - 'app.json'
+      - 'eas.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'app/**'
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,7 +32,17 @@ jobs:
           node-version: 20.19.4
       - name: Install dependencies
         run: npm install
-      - name: Build Android preview
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait
+      - name: Export Android source maps for crash diagnosis
+        run: npx expo export --platform android --source-maps --output-dir ezra-diagnostics
+      - name: Upload Android source maps
+        uses: actions/upload-artifact@v4
+        with:
+          name: ezra-android-source-maps
+          path: |
+            ezra-diagnostics
+          if-no-files-found: error
+          retention-days: 7
+      - name: Start Android preview build
+        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --no-wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
